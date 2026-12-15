@@ -4127,3 +4127,289 @@ nonResRowIndex: null,
             </form>
           </div>
         )}
+        {isBulkMode && (activeTab === 'templates' || activeTab === 'nonresidents') && (
+          <div
+            data-canvas-id="bulk-action-bar"
+            className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-2 rounded-2xl border px-4 py-2.5 shadow-2xl"
+            style={{
+              backgroundColor: THEME.card,
+              borderColor: THEME.primary,
+            }}
+          >
+            <span
+              data-canvas-id="bulk-action-count"
+              className="mr-1 text-xs font-bold"
+              style={{ color: THEME.fg }}
+            >
+              Выбрано: {selectedBulkIds.length}
+            </span>
+            <button
+              type="button"
+              data-canvas-id="bulk-select-all-btn"
+              onClick={() => {
+                const list = activeTab === 'templates' ? filteredItems : filteredNonResItems;
+                setSelectedBulkIds(list.map((it) => it.id));
+              }}
+              className="rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-colors"
+              style={{
+                backgroundColor: THEME.lane,
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.12)',
+                color: THEME.fg,
+              }}
+            >
+              <span data-canvas-id="bulk-select-all-text">Выбрать все (на вкладке)</span>
+            </button>
+            <button
+              type="button"
+              data-canvas-id="bulk-clear-btn"
+              onClick={() => setSelectedBulkIds([])}
+              className="rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-colors"
+              style={{
+                backgroundColor: THEME.lane,
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.12)',
+                color: THEME.fg,
+              }}
+            >
+              <span data-canvas-id="bulk-clear-text">Снять выделение</span>
+            </button>
+            <button
+              type="button"
+              data-canvas-id="bulk-open-modal-btn"
+              disabled={selectedBulkIds.length === 0}
+              onClick={() => setIsBulkModalOpen(true)}
+              className="rounded-xl px-3 py-1.5 text-xs font-bold transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+              style={{
+                backgroundColor: THEME.primary,
+                color: THEME.primaryFg,
+              }}
+            >
+              <span data-canvas-id="bulk-open-modal-text">Изменить цвет / тег</span>
+            </button>
+            <button
+              type="button"
+              data-canvas-id="bulk-done-btn"
+              onClick={() => setIsBulkMode(false)}
+              className="rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors"
+              style={{
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(15, 23, 42, 0.16)',
+                color: THEME.fg,
+              }}
+            >
+              <span data-canvas-id="bulk-done-text">Готово</span>
+            </button>
+          </div>
+        )}
+
+        {isBulkModalOpen && (
+          <div
+            data-canvas-id="bulk-edit-modal-backdrop"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          >
+            <form
+              data-canvas-id="bulk-edit-modal"
+              onSubmit={handleBulkApply}
+              className="w-full max-w-xl rounded-2xl border p-5 shadow-xl"
+              style={{
+                backgroundColor: THEME.card,
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)',
+              }}
+            >
+              <div data-canvas-id="bulk-edit-modal-header" className="mb-4 flex items-center justify-between gap-2">
+                <h3 data-canvas-id="bulk-edit-modal-title" className="text-base font-bold">
+                  Массовое редактирование ({selectedBulkIds.length})
+                </h3>
+                <button
+                  type="button"
+                  data-canvas-id="bulk-edit-modal-close-btn"
+                  onClick={() => setIsBulkModalOpen(false)}
+                  className="rounded-lg p-1 hover:bg-black/5"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div data-canvas-id="bulk-edit-modal-color-section" className="mb-4">
+                <label
+                  data-canvas-id="bulk-edit-modal-color-label"
+                  className="mb-1.5 block text-xs font-semibold"
+                  style={{ color: THEME.mutedText }}
+                >
+                  Действие с цветом
+                </label>
+                <div data-canvas-id="bulk-edit-modal-color-grid" className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-canvas-id="bulk-color-keep"
+                    onClick={() => setBulkColorAction('keep')}
+                    className="rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-all"
+                    style={{
+                      backgroundColor: bulkColorAction === 'keep' ? THEME.primary : THEME.lane,
+                      borderColor: bulkColorAction === 'keep' ? THEME.primary : 'rgba(15, 23, 42, 0.15)',
+                      color: bulkColorAction === 'keep' ? THEME.primaryFg : THEME.fg,
+                    }}
+                  >
+                    <span data-canvas-id="bulk-color-keep-text">Не менять цвет</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-canvas-id="bulk-color-none"
+                    onClick={() => setBulkColorAction('none')}
+                    className="rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-all"
+                    style={{
+                      backgroundColor: bulkColorAction === 'none' ? THEME.primary : THEME.card,
+                      borderColor: bulkColorAction === 'none' ? THEME.primary : 'rgba(15, 23, 42, 0.15)',
+                      color: bulkColorAction === 'none' ? THEME.primaryFg : THEME.fg,
+                    }}
+                  >
+                    <span data-canvas-id="bulk-color-none-text">Сбросить цвет (Без цвета)</span>
+                  </button>
+                  {TEMPLATE_COLORS.map((c) => {
+                    const selected = bulkColorAction === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        data-canvas-id={`bulk-color-${c.id}`}
+                        onClick={() => setBulkColorAction(c.id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-medium transition-all"
+                        style={{
+                          background: c.bg,
+                          borderColor: selected ? THEME.fg : c.border,
+                          boxShadow: selected ? `0 0 0 1px ${THEME.fg}` : 'none',
+                          color: '#0F172A',
+                        }}
+                      >
+                        <span
+                          data-canvas-id={`bulk-color-${c.id}-dot`}
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ background: c.dot }}
+                        />
+                        <span data-canvas-id={`bulk-color-${c.id}-label`}>{c.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div data-canvas-id="bulk-edit-modal-tag-section" className="mb-5">
+                <label
+                  data-canvas-id="bulk-edit-modal-tag-label"
+                  className="mb-1.5 block text-xs font-semibold"
+                  style={{ color: THEME.mutedText }}
+                >
+                  Действие с тегами
+                </label>
+                <div data-canvas-id="bulk-edit-modal-tag-actions" className="mb-2.5 flex flex-wrap gap-1.5">
+                  {[
+                    { id: 'keep', label: 'Не менять теги' },
+                    { id: 'add', label: 'Добавить теги к существующим' },
+                    { id: 'replace', label: 'Заменить теги на новые' },
+                    { id: 'clear', label: 'Очистить все теги' },
+                  ].map((act) => {
+                    const active = bulkTagAction === act.id;
+                    return (
+                      <button
+                        key={act.id}
+                        type="button"
+                        data-canvas-id={`bulk-tag-action-${act.id}`}
+                        onClick={() => setBulkTagAction(act.id)}
+                        className="rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors"
+                        style={{
+                          backgroundColor: active ? THEME.primary : THEME.lane,
+                          borderColor: active ? THEME.primary : 'rgba(15, 23, 42, 0.14)',
+                          color: active ? THEME.primaryFg : THEME.fg,
+                        }}
+                      >
+                        <span data-canvas-id={`bulk-tag-action-${act.id}-text`}>{act.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {(bulkTagAction === 'add' || bulkTagAction === 'replace') && (
+                  <div data-canvas-id="bulk-edit-modal-tag-input-wrap">
+                    <input
+                      type="text"
+                      data-canvas-id="bulk-edit-modal-tag-input"
+                      value={bulkTagValue}
+                      onChange={(e) => setBulkTagValue(e.target.value)}
+                      placeholder="Введите теги через запятую…"
+                      className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+                      style={{
+                        backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                        borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(15, 23, 42, 0.15)',
+                        color: THEME.fg,
+                      }}
+                    />
+                    {(activeTab === 'nonresidents' ? availableNonResTags : availableTags).length > 0 && (
+                      <div
+                        data-canvas-id="bulk-edit-modal-tag-suggestions"
+                        className="mt-2 flex flex-wrap items-center gap-1.5"
+                      >
+                        {(activeTab === 'nonresidents' ? availableNonResTags : availableTags).map((t) => {
+                          const currentTags = bulkTagValue
+                            .split(',')
+                            .map((item) => item.trim())
+                            .filter(Boolean);
+                          const isSelected = currentTags.includes(t.name);
+                          const slug = encodeURIComponent(t.name);
+                          return (
+                            <button
+                              key={t.name}
+                              type="button"
+                              data-canvas-id={`bulk-tag-suggestion-${slug}`}
+                              onClick={() => {
+                                const nextTags = isSelected
+                                  ? currentTags.filter((item) => item !== t.name)
+                                  : [...currentTags, t.name];
+                                setBulkTagValue(nextTags.join(', '));
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition-colors"
+                              style={{
+                                backgroundColor: isSelected ? THEME.primary : THEME.lane,
+                                borderColor: isSelected ? THEME.primary : 'rgba(15, 23, 42, 0.12)',
+                                color: isSelected ? THEME.primaryFg : THEME.fg,
+                              }}
+                            >
+                              <Tag className="h-3 w-3" />
+                              <span data-canvas-id={`bulk-tag-suggestion-${slug}-label`}>
+                                {renderTagWithFlag(t.name)}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div data-canvas-id="bulk-edit-modal-footer" className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  data-canvas-id="bulk-edit-modal-cancel-btn"
+                  onClick={() => setIsBulkModalOpen(false)}
+                  className="rounded-xl border px-4 py-2 text-xs font-semibold"
+                  style={{
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)',
+                    color: THEME.fg,
+                  }}
+                >
+                  <span data-canvas-id="bulk-edit-modal-cancel-text">Отмена</span>
+                </button>
+                <button
+                  type="submit"
+                  data-canvas-id="bulk-edit-modal-apply-btn"
+                  className="rounded-xl px-4 py-2 text-xs font-semibold"
+                  style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}
+                >
+                  <span data-canvas-id="bulk-edit-modal-apply-text">Применить</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default App;
