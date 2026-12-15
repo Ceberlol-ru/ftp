@@ -1704,6 +1704,26 @@ nonResRowIndex: null,
                 {items.length}
               </span>
             </button>
+                        {favoriteTemplatesCount > 0 && (
+              <button
+                type="button"
+                data-canvas-id="tag-filter-favorites"
+                onClick={() => setSelectedTag('FAVORITES')}
+                className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors"
+                style={{
+                  backgroundColor: selectedTag === 'FAVORITES' ? '#F59E0B' : (isDark ? THEME.card : '#FFFFFF'),
+                  borderColor: selectedTag === 'FAVORITES' ? '#F59E0B' : '#FBBF24',
+                  color: selectedTag === 'FAVORITES' ? '#0F172A' : (isDark ? '#FDE68A' : '#B45309'),
+                }}
+              >
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                <span>Избранное</span>
+                <span className="rounded-md bg-amber-400/20 px-1.5 py-0.5 font-mono text-[11px] leading-none">
+                  {favoriteTemplatesCount}
+                </span>
+              </button>
+            )}
+
             {availableTags.map((t) => {
               const active = selectedTag === t.name;
               const slug = encodeURIComponent(t.name);
@@ -1866,6 +1886,25 @@ nonResRowIndex: null,
                     {nonResItems.length}
                   </span>
                 </button>
+                                {favoriteNonResCount > 0 && (
+                  <button
+                    type="button"
+                    data-canvas-id="nonres-tag-filter-favorites"
+                    onClick={() => setSelectedNonResTag('FAVORITES')}
+                    className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors"
+                    style={{
+                      backgroundColor: selectedNonResTag === 'FAVORITES' ? '#F59E0B' : (isDark ? THEME.card : '#FFFFFF'),
+                      borderColor: selectedNonResTag === 'FAVORITES' ? '#F59E0B' : '#FBBF24',
+                      color: selectedNonResTag === 'FAVORITES' ? '#0F172A' : (isDark ? '#FDE68A' : '#B45309'),
+                    }}
+                  >
+                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                    <span>Избранное</span>
+                    <span className="rounded-md bg-amber-400/20 px-1.5 py-0.5 font-mono text-[11px] leading-none">
+                      {favoriteNonResCount}
+                    </span>
+                  </button>
+                )}
                 {availableNonResTags.map((t) => {
                   const active = selectedNonResTag === t.name;
                   const slug = encodeURIComponent(t.name);
@@ -2256,6 +2295,30 @@ nonResRowIndex: null,
                             {isBulkSelected && <Check className="h-3.5 w-3.5" />}
                           </span>
                         ) : (
+                                               <>
+                         <button
+                           type="button"
+                           onClick={(e) => {
+                             e.stopPropagation();
+                             toggleFavorite(item.id);
+                           }}
+                           title={favoriteIds.includes(item.id) ? 'Убрать из моих избранных' : 'Добавить в мои избранные'}
+                           className={`rounded-lg p-1.5 transition-opacity hover:bg-black/5 ${
+                             favoriteIds.includes(item.id)
+                               ? 'opacity-100'
+                               : 'opacity-0 group-hover:opacity-75 hover:!opacity-100'
+                           }`}
+                         >
+                           <Star
+                             className={`h-3.5 w-3.5 ${
+                               favoriteIds.includes(item.id)
+                                 ? 'fill-amber-400 text-amber-400'
+                                 : ''
+                             }`}
+                             style={!favoriteIds.includes(item.id) ? { color: cardBodyColor } : undefined}
+                           />
+                         </button>
+
                           canEdit && isAdminUnlocked && (
                             <button
                               type="button"
@@ -2264,6 +2327,8 @@ nonResRowIndex: null,
                                 e.stopPropagation();
                                 openEdit(item);
                               }}
+                                                     </>
+
                               title="Редактировать шаблон"
                               className="rounded-lg p-1.5 opacity-0 transition-opacity hover:bg-black/5 group-hover:opacity-70 hover:!opacity-100 focus:opacity-100"
                               style={{ color: cardBodyColor }}
@@ -2316,6 +2381,10 @@ nonResRowIndex: null,
                         data-canvas-id={`macro-card-${item.id}-footer-right`}
                         className="flex shrink-0 items-center gap-1"
                       >
+                                             {!item.isNew && !favoriteIds.includes(item.id) && (activeTab === 'templates' ? topFrequentTemplateIds : topFrequentNonResIds).includes(item.id) && (
+                       <Flame className="h-3.5 w-3.5 shrink-0 text-orange-500" title="Ваш частый шаблон" />
+                     )}
+
                         {isCopied ? (
                           <span
                             data-canvas-id={`macro-card-${item.id}-copied-badge`}
@@ -2560,6 +2629,30 @@ nonResRowIndex: null,
                                 {isBulkSelected && <Check className="h-3.5 w-3.5" />}
                               </span>
                             ) : (
+                                                   <>
+                         <button
+                           type="button"
+                           onClick={(e) => {
+                             e.stopPropagation();
+                             toggleFavorite(item.id);
+                           }}
+                           title={favoriteIds.includes(item.id) ? 'Убрать из моих избранных' : 'Добавить в мои избранные'}
+                           className={`rounded-lg p-1.5 transition-opacity hover:bg-black/5 ${
+                             favoriteIds.includes(item.id)
+                               ? 'opacity-100'
+                               : 'opacity-0 group-hover:opacity-75 hover:!opacity-100'
+                           }`}
+                         >
+                           <Star
+                             className={`h-3.5 w-3.5 ${
+                               favoriteIds.includes(item.id)
+                                 ? 'fill-amber-400 text-amber-400'
+                                 : ''
+                             }`}
+                             style={!favoriteIds.includes(item.id) ? { color: cardBodyColor } : undefined}
+                           />
+                         </button>
+
                               canEdit && isAdminUnlocked && (
                                 <button
                                   type="button"
@@ -2568,6 +2661,8 @@ nonResRowIndex: null,
                                     e.stopPropagation();
                                     openEdit(item);
                                   }}
+                                                         </>
+
                                   title="Редактировать шаблон"
                                   className="rounded-lg p-1.5 opacity-0 transition-opacity hover:bg-black/5 group-hover:opacity-70 hover:!opacity-100 focus:opacity-100"
                                   style={{ color: cardBodyColor }}
@@ -2620,6 +2715,10 @@ nonResRowIndex: null,
                             data-canvas-id={`nonres-card-${item.id}-footer-right`}
                             className="flex shrink-0 items-center gap-1"
                           >
+                                                 {!item.isNew && !favoriteIds.includes(item.id) && (activeTab === 'templates' ? topFrequentTemplateIds : topFrequentNonResIds).includes(item.id) && (
+                       <Flame className="h-3.5 w-3.5 shrink-0 text-orange-500" title="Ваш частый шаблон" />
+                     )}
+
                             {isCopied ? (
                               <span
                                 data-canvas-id={`nonres-card-${item.id}-copied-badge`}
