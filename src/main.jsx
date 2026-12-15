@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import './index.css';
 
-const API_URL = 'https://script.google.com/macros/s/AKfycbxqyWSqTT3_-OdvlWuyX6hxpMZAYjHe1Wu6AcFzPfQiunEt5I9lC32lIpYQX9T-gMYZ/exec';
+const API_URL = 'https://google.com';
 
 function RootWrapper() {
   const [sheetData, setSheetData] = useState(null);
@@ -12,7 +12,7 @@ function RootWrapper() {
 
   const fetchRows = useCallback(async () => {
     try {
-      const res = await fetch(API_URL);
+      const res = await fetch(`${API_URL}?t=${Date.now()}`);
       const json = await res.json();
       setSheetData([{ index_: 0, data: json.rows || [] }]);
       setError(null);
@@ -41,11 +41,17 @@ function RootWrapper() {
   };
 
   const updateItem = (sheetIdx, rowIndex, rowData) => {
-    sendMutation({ action: 'update', rowIndex, rowData });
+    const normalized = Array.isArray(rowData) && rowData.length === 1 && typeof rowData[0] === 'string' && rowData[0].startsWith('__')
+      ? ['', rowData[0]]
+      : rowData;
+    sendMutation({ action: 'update', rowIndex, rowData: normalized });
   };
 
   const insertItem = (sheetIdx, rowIndex, rowData) => {
-    sendMutation({ action: 'insert', rowIndex, rowData });
+    const normalized = Array.isArray(rowData) && rowData.length === 1
+      ? ['', rowData[0]]
+      : rowData;
+    sendMutation({ action: 'insert', rowIndex, rowData: normalized });
   };
 
   const deleteItem = (sheetIdx, rowIndex) => {
