@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { Search, Copy, Check, Pencil, Trash2, Plus, X, Tag, Sun, Moon, Info, GripVertical, Rows3, LayoutGrid, Flame, Star } from 'lucide-react';
+import { Search, Copy, Check, Pencil, Trash2, Plus, X, Tag, Sun, Moon, Info, GripVertical, Rows3, LayoutGrid, CheckSquare, Palette, Flame, Star } from 'lucide-react';
 
 const LIGHT_THEME = {
   name: 'Breeze',
@@ -84,8 +84,216 @@ const NONRES_PREFIX = '__NONRESIDENT_TEMPLATES__:';
 const DEFAULT_HEADER_INFO = 'Здесь вы можете разместить важную памятку или регламент работы с шаблонами для сотрудников.';
 const NEW_BADGE_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
-const DEFAULT_NONRES_TEMPLATES = [];
-const DEFAULT_CANCEL_REASONS = [];
+const DEFAULT_NONRES_TEMPLATES = [
+  {
+    id: 'nr-1',
+    title: 'НАПРАВИТЬ ВСЕ ФОТОГРАФИИ [ ПД ]',
+    color: 'blue',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Для изменения паспортных данных необходимо направить ответным письмом:\n\n1) Фото 2-3 страниц паспорта иностранного гражданина;\n2) Фото лица с паспортом (селфи) в руках, на котором все данные будут отчетливо видны.\nВсю запрашиваемую информацию необходимо направить в одном письме.',
+  },
+  {
+    id: 'nr-2',
+    title: 'СМЕНА НОМЕРА ТЕЛЕФОНА',
+    color: 'green',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Для изменения номера телефона необходимо направить ответным письмом:\n\n1) Отдельное фото 2-3 страниц паспорта иностранного гражданина;\n2) Фото лица с паспортом (селфи) в руках, на котором все данные будут отчетливо видны;\n3) Написать действующий номер телефона из анкеты и новый номер.\nВсю запрашиваемую информацию необходимо направить в одном письме.',
+  },
+  {
+    id: 'nr-3',
+    title: 'СТАРЫЙ и НОВЫЙ НОМЕР',
+    color: 'green',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Для внесения изменений направьте номер телефона указанный сейчас в Вашей анкете и новый номер телефона.',
+  },
+  {
+    id: 'nr-4',
+    title: 'НОМЕР ИЗМЕНЕН',
+    color: 'green',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Уважаемый Клиент, Ваш номер телефона был изменен в нашем сервисе, если Вы не оставляли данный запрос, просьба связаться с нами по номеру телефона горячей линии 8-800-700-20-50. Звонок бесплатный.',
+  },
+  {
+    id: 'nr-5',
+    title: 'ДАННЫЕ ИЗМЕНЕНЫ',
+    color: 'green',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Уважаемый Клиент, Ваши данные были изменены в нашем сервисе, если Вы не оставляли данный запрос, просьба связаться с нами по номеру телефона 8-800-700-20-50. Звонок бесплатный.',
+  },
+  {
+    id: 'nr-6',
+    title: 'РЕГИСТРАЦИЯ НЕРЕЗЫ',
+    color: '',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Уважаемый клиент, пройти регистрацию для иностранных граждан Вы можете по ссылке: https://web-zaim.ru/client/registration',
+  },
+  {
+    id: 'nr-7',
+    title: 'КОМУ ДОСТУПЕН ЗАЁМ',
+    color: '',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! К сожалению, оформление займа в нашей компании доступно только для Граждан Российской Федерации, а также гражданам Казахстана, Кыргызстана, Узбекистана и Таджикистана.',
+  },
+  {
+    id: 'nr-8',
+    title: 'СЕЛФИ ПОЛНОСТЬЮ',
+    color: 'blue',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Селфи с паспортом необходимо сделать так, чтобы документ и Ваше лицо были видны полностью. Для внесения изменений в анкету просим направить новое фото.',
+  },
+  {
+    id: 'nr-9',
+    title: 'СМЕНА НОМЕР И ПОЧТЫ',
+    color: 'yellow',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Для изменения данных необходимо направить в одном сообщении ответным письмом:\n\n1) Фото 2-3 страниц паспорта иностранного гражданина;\n2) Фото лица с паспортом (селфи) в руках;\n3) Написать действующий адрес почты из анкеты и новый;\n4) Также направить номер телефона указанный сейчас в Вашей анкете и новый номер телефона.\nВсю запрашиваемую информацию необходимо направить в одном письме.',
+  },
+  {
+    id: 'nr-10',
+    title: 'ПИШЕТ С ДРУГОЙ ПОЧТЫ',
+    color: 'yellow',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Запрос необходимо направить с адреса электронной почты, указанной в Вашей анкете.\n\nВ обращении необходимо направить:\n1) Фото 2-3 страниц паспорта иностранного гражданина;\n2) Фото лица с паспортом (селфи) в руках, на котором все данные будут отчетливо видны;\n3) Написать действующий номер телефона из анкеты и новый.\n\nЕсли у Вас не имеется доступа к электронной почте, укажите дополнительно старый адрес почты из анкеты и новый адрес электронной почты.\nВсе данные необходимо направить в одном сообщении.',
+  },
+  {
+    id: 'nr-11',
+    title: 'ОТКАЗ [ 30 ДНЕЙ ]',
+    color: 'red',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Мы вынуждены отказать в замене номера телефона, номер не прошел проверку на безопасность, пожалуйста обратитесь через 30 дней.',
+  },
+  {
+    id: 'nr-12',
+    title: 'ОТКАЗ [ПРИ ФОТОШОПЕ]',
+    color: 'red',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Вам отказано в смене данных.',
+  },
+  {
+    id: 'nr-13',
+    title: 'ПАТЕНТ ИЛИ РЕГИСТРАЦИЯ',
+    color: '',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Для обновления данных необходимо направить ответным письмом фотографию документа с регистрацией по месту пребывания или патент сфотографированный с двух сторон.',
+  },
+  {
+    id: 'nr-14',
+    title: '2-3 СТРАНИЦА ПАСПОРТА + МК',
+    color: 'light-yellow',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Для обновления данных необходимо направить ответным письмом:\n\n1) Фото 2-3 страниц паспорта иностранного гражданина;\n2) Отдельное фото миграционной карты.\nВсю запрашиваемую информацию необходимо направить в одном письме.',
+  },
+  {
+    id: 'nr-15',
+    title: '2-3 СТРАНИЦА ПАСПОРТА + ВНЖ',
+    color: 'light-yellow',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Для обновления данных необходимо направить ответным письмом:\n\n1) Фото 2-3 страниц паспорта иностранного гражданина;\n2) Отдельное фото документа вида на жительство (ВНЖ).\nВсю запрашиваемую информацию необходимо направить в одном письме.',
+  },
+  {
+    id: 'nr-16',
+    title: '2-3 СТРАНИЦА ПАСПОРТА + РВП',
+    color: 'light-yellow',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Для обновления данных необходимо направить ответным письмом:\n\n1) Фото 2-3 страниц паспорта иностранного гражданина;\n2) Отдельное фото разрешения на временное проживание (РВП).\nВсю запрашиваемую информацию необходимо направить в одном письме.',
+  },
+  {
+    id: 'nr-17',
+    title: '2-3 СТР. ПАСПОРТА + РЕГИСТРАЦИЯ',
+    color: 'light-yellow',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Для обновления данных необходимо направить ответным письмом:\n\n1) Фото 2-3 страниц паспорта иностранного гражданина;\n2) Отдельное фото регистрации по месту пребывания.\nВсю запрашиваемую информацию необходимо направить в одном письме.',
+  },
+  {
+    id: 'nr-18',
+    title: 'СКАНЫ ПРИКРЕПЛЕНЫ',
+    color: 'green',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Документы успешно прикреплены в Вашей анкете, теперь Вы можете продолжить оформление заявки на заём.',
+  },
+  {
+    id: 'nr-19',
+    title: 'СКАН КОПИЯ',
+    color: 'teal',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! К сожалению, скан копии не принимаются, документы необходимо сфотографировать. Для внесения изменений в анкету просим направить отдельное фото.',
+  },
+  {
+    id: 'nr-20',
+    title: 'ЗАПРОС ID-КАРТЫ',
+    color: 'blue',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Для изменения паспортных данных необходимо направить ответным письмом:\n\nЛицевую сторону и оборотную сторону ID-карты, на котором все данные будут отчетливо видны.',
+  },
+  {
+    id: 'nr-21',
+    title: 'ОТДЕЛЬНО МК',
+    color: 'light-yellow',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Уважаемый Клиент! Направьте, пожалуйста, фотографию миграционной карты.',
+  },
+  {
+    id: 'nr-22',
+    title: 'ОТДЕЛЬНО ВНЖ',
+    color: 'light-yellow',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Уважаемый Клиент! Для актуализации вида на жительство (ВНЖ) необходимо направить отдельное фото данного документа. Документ должен быть виден полностью, и все данные должны быть читаемы.',
+  },
+  {
+    id: 'nr-23',
+    title: 'ОТДЕЛЬНО РВП',
+    color: 'light-yellow',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Уважаемый Клиент! Для актуализации данных разрешения на временное проживание необходимо направить отдельное фото данного документа. Документ должен быть виден полностью, и все данные должны быть читаемы.',
+  },
+  {
+    id: 'nr-24',
+    title: 'ОТДЕЛЬНО РЕГИСТРАЦИЯ',
+    color: 'light-yellow',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Уважаемый Клиент! Для актуализации регистрации по месту пребывания необходимо направить отдельное фото данного документа. Документ должен быть виден полностью, и все данные должны быть читаемы.',
+  },
+  {
+    id: 'nr-25',
+    title: 'СКАНЫ ПРИКРЕПЛЕНЫ И ОБНОВЛЕНЫ',
+    color: 'green',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Документы успешно прикреплены и заполнены в Вашей анкете, теперь Вы можете продолжить оформление заявки на заём.',
+  },
+  {
+    id: 'nr-26',
+    title: 'РЕЗ-НЕРЕЗ / НЕРЕЗ-РЕЗ',
+    color: 'yellow',
+    tag: '',
+    newCreatedAt: null,
+    body: '[~robot1c] Здравствуйте! Ваша анкета была зарегистрирована некорректно. Изменение типа анкеты произойдёт в течение 5-ти рабочих дней, пожалуйста, ожидайте.',
+  },
+];
 
 function renderFlagSvg(code, className = 'w-[21px] h-[14px] rounded-[2px] inline-block shrink-0') {
   switch (code) {
@@ -195,21 +403,59 @@ function renderTagWithFlag(text) {
   );
 }
 
+const DEFAULT_CANCEL_REASONS = [
+  { id: 'p-1', category: 'passport', text: 'Андерр. Отмена. (Нет селфи)' },
+  { id: 'p-2', category: 'passport', text: 'Андерр. Отмена. (Нет фото паспорта)' },
+  { id: 'p-3', category: 'passport', text: 'Андерр. Отмена. (Нет фото паспорта и селфи)' },
+  { id: 'p-4', category: 'passport', text: 'Андерр. Отмена. (Нет лицевой стороны ID- карты / Нет оборотной стороны ID- карты)' },
+  { id: 'p-5', category: 'passport', text: 'Андерр. Отмена. Паспорт недействителен - необходим новый паспорт' },
+  { id: 'p-6', category: 'passport', text: 'Андерр. Отмена. (Селфи/паспорт размыты/плохого качества, нужно новое фото)' },
+  { id: 'p-7', category: 'passport', text: 'Андерр. Отмена. ID-карта у граждан Узбекистана не принимаем. Нужно добавить фото паспорта' },
+  { id: 'p-8', category: 'passport', text: 'Андерр. Отмена. Скорректировали ПД (копируем старые данные)' },
+  { id: 'p-9', category: 'passport', text: 'Андерр. Отмена. Скрины/сканы не подходят Необходимо прикрепить фото документов' },
+  { id: 'p-10', category: 'passport', text: 'Андерр. Отмена. Лишний символ в графе id карта в ПО - запросить паспорт.' },
+  { id: 'p-11', category: 'passport', text: 'Андерр. Отмена. Лишний символ в графе id/паспорт в ПО - документа нет.' },
+  { id: 'p-12', category: 'passport', text: 'Андерр. Отмена. Не меняется тип основного документа в ПО' },
+  { id: 'a-1', category: 'additional', text: 'Андерр. Отмена. Номер принятия в ВНЖ не сохраняется в ПО необходимо запросить МК' },
+  { id: 'a-2', category: 'additional', text: 'Андерр. Отмена. Необходим документ из посольства/консульства о замене паспорта' },
+  { id: 'a-3', category: 'additional', text: 'Андерр. Отмена. (Нет фото Миграционной карты)' },
+  { id: 'a-4', category: 'additional', text: 'Андерр. Отмена. В МК серия/номер длинные - необходимо запросить РПВ/ВНЖ' },
+  { id: 'a-5', category: 'additional', text: 'Андерр. Отмена. Нет селфи и миграционной карты' },
+  { id: 'a-6', category: 'additional', text: 'Андерр. Отмена. Необходимо приложить фото документа по которому выдана МК' },
+  { id: 'a-7', category: 'additional', text: 'Андерр. Отмена. Необходимо добавить дополнительный документ Нотариально заверенный перевод/регистрацию/РВП/ВНЖ/ПАТЕНТ (Кроме Кыргызстан и Казахстан)' },
+  { id: 'a-8', category: 'additional', text: 'Андерр. Отмена. (МК/РВП/ВНЖ размыты/плохого качества, нужно новое фото)' },
+  { id: 'a-9', category: 'additional', text: 'Андерр. Отмена. МК на латинице - необходимо запросить что-то из этого: РПВ / ВНЖ / Нотариально заверенный перевод / Уведомление о прибытии / Трудовой патент ((лицевая, оборотная) - кроме Кыргызстана и Казахстана)' },
+  { id: 'a-10', category: 'additional', text: 'Андерр. Отмена. В МК серия/номер не сохраняются - необходимо запросить РПВ/ВНЖ' },
+  { id: 'a-11', category: 'additional', text: 'Андерр. Отмена. Граждан Узбекистана с паспортом зеленого цвета, заявки одобряем только в случае, если дополнительно предоставлен документ ВНЖ (Нужен ВНЖ)' },
+  { id: 'a-12', category: 'additional', text: 'Андер. ФИО в МК на нац.языке: Необходимо добавить дополнительный документ (один из): Нотариально заверенный перевод / регистрация / РВП / ВНЖ / Патент (патента у Кыргызов и Казахов нет)' },
+  { id: 'a-13', category: 'additional', text: 'Андерр. Отмена. Отказ по сверке РАМ / Отказ по СБП. Необходимо добавить дополнительный документ (один из): Нотариально заверенный перевод / регистрация / РВП / ВНЖ / Патент (патента у Кыргызов и Казахов нет)' },
+  { id: 'a-14', category: 'additional', text: 'Андерр. Отмена. Серия и/или номер МК исправлены ручкой, написаны от руки с исправлениями - необходимо запросить дубликат МК/Оборотную сторону МК (если печать есть на лицевой стороне дубликата, можно не запрашивать оборотную)/ РВП / ВНЖ' },
+];
+
 function getSavedTheme() {
   try {
-    const saved = localStorage.getItem('ftp_theme');
-    if (saved === 'dark') return true;
-    if (saved === 'light') return false;
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
       return true;
     }
   } catch {
     // ignore
   }
+
   return false;
 }
+
+
+
 function App({ data, updateItem, deleteItem, insertItem, followLink }) {
-  const [isDark, setIsDark] = useState(() => getSavedTheme());
+  const [isDark, setIsDark] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ftp_theme');
+      if (saved === 'dark') return true;
+      if (saved === 'light') return false;
+    } catch {}
+    return getSavedTheme();
+  });
+
   const [isCompactMode, setIsCompactMode] = useState(() => {
     try {
       return localStorage.getItem('ftp_compact') === 'true';
@@ -221,11 +467,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
   const handleToggleCompactMode = () => {
     setIsCompactMode((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem('ftp_compact', String(next));
-      } catch {
-        // ignore
-      }
+      try { localStorage.setItem('ftp_compact', String(next)); } catch {}
       return next;
     });
   };
@@ -233,11 +475,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
 
   const handleThemeChange = (nextDark) => {
     setIsDark(nextDark);
-    try {
-      localStorage.setItem('ftp_theme', nextDark ? 'dark' : 'light');
-    } catch {
-      // ignore
-    }
+    try { localStorage.setItem('ftp_theme', nextDark ? 'dark' : 'light'); } catch {}
   };
 
   const [favoriteIds, setFavoriteIds] = useState(() => {
@@ -252,11 +490,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
   const toggleFavorite = (id) => {
     setFavoriteIds((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      try {
-        localStorage.setItem('ftp_favorites_v1', JSON.stringify(next));
-      } catch {
-        // ignore
-      }
+      try { localStorage.setItem('ftp_favorites_v1', JSON.stringify(next)); } catch {}
       return next;
     });
   };
@@ -270,7 +504,6 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     }
   });
 
-
   const [activeTab, setActiveTab] = useState('templates');
   const [showCancelCopyHint, setShowCancelCopyHint] = useState(true);
 
@@ -281,13 +514,13 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     }, 5500);
     return () => clearTimeout(timer);
   }, [activeTab]);
-
   const [searchQuery, setSearchQuery] = useState('');
   const [nonResSearchQuery, setNonResSearchQuery] = useState('');
   const [cancelSearchQuery, setCancelSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState('ALL');
   const [selectedNonResTag, setSelectedNonResTag] = useState('ALL');
   const [selectedCancelTag, setSelectedCancelTag] = useState('ALL');
+
   const [copiedId, setCopiedId] = useState(null);
   const [copiedCancelId, setCopiedCancelId] = useState(null);
   const [isCancelAddOpen, setIsCancelAddOpen] = useState(false);
@@ -486,42 +719,44 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
             return { cancelReasons: parsedList, cancelRowIndex: r.index_ };
           }
         } catch {
+          // fallback to default
+        }
+        return { cancelReasons: DEFAULT_CANCEL_REASONS, cancelRowIndex: r.index_ };
+      }
+    }
+    return { cancelReasons: DEFAULT_CANCEL_REASONS, cancelRowIndex: null };
+  }, [rows]);
+
+  const { nonResItems, nonResRowIndex } = useMemo(() => {
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (r && Array.isArray(r.row) && typeof r.row[0] === 'string' && r.row[0].startsWith(NONRES_PREFIX)) {
+        try {
+          const parsedList = JSON.parse(r.row[0].slice(NONRES_PREFIX.length));
+          if (Array.isArray(parsedList)) {
+            const enriched = parsedList.map((it) => {
+              const newCreatedAt = typeof it.newCreatedAt === 'number' ? it.newCreatedAt : null;
+              const isNew = newCreatedAt !== null && Date.now() - newCreatedAt < NEW_BADGE_DURATION_MS;
+              return { ...it, isNew, isNonRes: true };
+            });
+            return { nonResItems: enriched, nonResRowIndex: r.index_ };
+          }
+        } catch {
           // fallback
         }
-return { cancelReasons: DEFAULT_CANCEL_REASONS, cancelRowIndex: r.index_ };
-}
-}
-return { cancelReasons: DEFAULT_CANCEL_REASONS, cancelRowIndex: null };
-}, [rows]);
-const { nonResItems, nonResRowIndex } = useMemo(() => {
-for (let i = 0; i < rows.length; i++) {
-const r = rows[i];
-if (r && Array.isArray(r.row) && typeof r.row[0] === 'string' && r.row[0].startsWith(NONRES_PREFIX)) {
-try {
-const parsedList = JSON.parse(r.row[0].slice(NONRES_PREFIX.length));
-if (Array.isArray(parsedList)) {
-const enriched = parsedList.map((it) => {
-const newCreatedAt = typeof it.newCreatedAt === 'number' ? it.newCreatedAt : null;
-const isNew = newCreatedAt !== null && Date.now() - newCreatedAt < NEW_BADGE_DURATION_MS;
-return { ...it, isNew, isNonRes: true };
-});
-return { nonResItems: enriched, nonResRowIndex: r.index_ };
-}
-} catch {
-// fallback
-}
-return {
-nonResItems: DEFAULT_NONRES_TEMPLATES.map((it) => ({ ...it, isNew: false, isNonRes: true })),
-nonResRowIndex: r.index_,
-};
-}
-}
-return {
-nonResItems: DEFAULT_NONRES_TEMPLATES.map((it) => ({ ...it, isNew: false, isNonRes: true })),
-nonResRowIndex: null,
-};
-}, [rows]);
-    const saveNonResItems = (nextList) => {
+        return {
+          nonResItems: DEFAULT_NONRES_TEMPLATES.map((it) => ({ ...it, isNew: false, isNonRes: true })),
+          nonResRowIndex: r.index_,
+        };
+      }
+    }
+    return {
+      nonResItems: DEFAULT_NONRES_TEMPLATES.map((it) => ({ ...it, isNew: false, isNonRes: true })),
+      nonResRowIndex: null,
+    };
+  }, [rows]);
+
+  const saveNonResItems = (nextList) => {
     if (!sheetRange) return;
     const cleanList = nextList.map(({ isNew, isNonRes, ...rest }) => rest);
     const serialized = NONRES_PREFIX + JSON.stringify(cleanList);
@@ -580,7 +815,10 @@ nonResRowIndex: null,
     const counts = new Map();
     cancelReasons.forEach((item) => {
       if (!item.tag) return;
-      const tags = item.tag.split(',').map((t) => t.trim()).filter(Boolean);
+      const tags = item.tag
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
       tags.forEach((t) => {
         counts.set(t, (counts.get(t) || 0) + 1);
       });
@@ -592,7 +830,9 @@ nonResRowIndex: null,
     const q = cancelSearchQuery.trim().toLowerCase();
     const list = cancelReasons.filter((item) => {
       if (selectedCancelTag !== 'ALL') {
-        const itemTags = item.tag ? item.tag.split(',').map((t) => t.trim()).filter(Boolean) : [];
+        const itemTags = item.tag
+          ? item.tag.split(',').map((t) => t.trim()).filter(Boolean)
+          : [];
         if (!itemTags.includes(selectedCancelTag)) return false;
       }
       if (!q) return true;
@@ -618,7 +858,7 @@ nonResRowIndex: null,
   };
 
   const handleCopyCancel = (item) => {
-    const textToCopy = item.text;
+    const textToCopy = formatTextForCopy(item.text);
     let copied = false;
     try {
       const textarea = document.createElement('textarea');
@@ -704,11 +944,15 @@ nonResRowIndex: null,
     }
     setDeletingCancelItem(null);
   };
+
   const availableTags = useMemo(() => {
     const counts = new Map();
     items.forEach((item) => {
       if (!item.tag) return;
-      const tags = item.tag.split(',').map((t) => t.trim()).filter(Boolean);
+      const tags = item.tag
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
       tags.forEach((t) => {
         counts.set(t, (counts.get(t) || 0) + 1);
       });
@@ -736,7 +980,6 @@ nonResRowIndex: null,
     () => items.filter((it) => favoriteIds.includes(it.id)).length,
     [items, favoriteIds]
   );
-
   const favoriteNonResCount = useMemo(
     () => nonResItems.filter((it) => favoriteIds.includes(it.id)).length,
     [nonResItems, favoriteIds]
@@ -748,7 +991,9 @@ nonResRowIndex: null,
       if (selectedTag === 'FAVORITES') {
         if (!favoriteIds.includes(item.id)) return false;
       } else if (selectedTag !== 'ALL') {
-        const itemTags = item.tag ? item.tag.split(',').map((t) => t.trim()).filter(Boolean) : [];
+        const itemTags = item.tag
+          ? item.tag.split(',').map((t) => t.trim()).filter(Boolean)
+          : [];
         if (!itemTags.includes(selectedTag)) return false;
       }
       if (!q) return true;
@@ -759,11 +1004,15 @@ nonResRowIndex: null,
       );
     });
     const savedOrder = Array.isArray(metaMap.__order) ? metaMap.__order : null;
-    const orderIndexMap = savedOrder ? new Map(savedOrder.map((id, idx) => [id, idx])) : null;
+    const orderIndexMap = savedOrder
+      ? new Map(savedOrder.map((id, idx) => [id, idx]))
+      : null;
     const useSmartPriority = selectedTag === 'ALL' && !q;
 
     return matched.sort((a, b) => {
-      if (a.isNew && b.isNew) return (b.newCreatedAt || 0) - (a.newCreatedAt || 0);
+      if (a.isNew && b.isNew) {
+        return (b.newCreatedAt || 0) - (a.newCreatedAt || 0);
+      }
       if (a.isNew) return -1;
       if (b.isNew) return 1;
 
@@ -771,7 +1020,6 @@ nonResRowIndex: null,
         const aFav = favoriteIds.includes(a.id);
         const bFav = favoriteIds.includes(b.id);
         if (aFav !== bFav) return aFav ? -1 : 1;
-
         const aFreqIdx = topFrequentTemplateIds.indexOf(a.id);
         const bFreqIdx = topFrequentTemplateIds.indexOf(b.id);
         if (aFreqIdx !== -1 || bFreqIdx !== -1) {
@@ -785,6 +1033,7 @@ nonResRowIndex: null,
         const idxB = orderIndexMap.has(b.id) ? orderIndexMap.get(b.id) : Number.MAX_SAFE_INTEGER;
         if (idxA !== idxB) return idxA - idxB;
       }
+
       return 0;
     });
   }, [items, searchQuery, selectedTag, metaMap, favoriteIds, topFrequentTemplateIds]);
@@ -793,7 +1042,10 @@ nonResRowIndex: null,
     const counts = new Map();
     nonResItems.forEach((item) => {
       if (!item.tag) return;
-      const tags = item.tag.split(',').map((t) => t.trim()).filter(Boolean);
+      const tags = item.tag
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
       tags.forEach((t) => {
         counts.set(t, (counts.get(t) || 0) + 1);
       });
@@ -807,7 +1059,9 @@ nonResRowIndex: null,
       if (selectedNonResTag === 'FAVORITES') {
         if (!favoriteIds.includes(item.id)) return false;
       } else if (selectedNonResTag !== 'ALL') {
-        const itemTags = item.tag ? item.tag.split(',').map((t) => t.trim()).filter(Boolean) : [];
+        const itemTags = item.tag
+          ? item.tag.split(',').map((t) => t.trim()).filter(Boolean)
+          : [];
         if (!itemTags.includes(selectedNonResTag)) return false;
       }
       if (!q) return true;
@@ -817,10 +1071,13 @@ nonResRowIndex: null,
         (item.tag && item.tag.toLowerCase().includes(q))
       );
     });
+
     const useSmartPriority = selectedNonResTag === 'ALL' && !q;
 
     return matched.sort((a, b) => {
-      if (a.isNew && b.isNew) return (b.newCreatedAt || 0) - (a.newCreatedAt || 0);
+      if (a.isNew && b.isNew) {
+        return (b.newCreatedAt || 0) - (a.newCreatedAt || 0);
+      }
       if (a.isNew) return -1;
       if (b.isNew) return 1;
 
@@ -828,7 +1085,6 @@ nonResRowIndex: null,
         const aFav = favoriteIds.includes(a.id);
         const bFav = favoriteIds.includes(b.id);
         if (aFav !== bFav) return aFav ? -1 : 1;
-
         const aFreqIdx = topFrequentNonResIds.indexOf(a.id);
         const bFreqIdx = topFrequentNonResIds.indexOf(b.id);
         if (aFreqIdx !== -1 || bFreqIdx !== -1) {
@@ -836,6 +1092,7 @@ nonResRowIndex: null,
           return aFreqIdx !== -1 ? -1 : 1;
         }
       }
+
       return 0;
     });
   }, [nonResItems, nonResSearchQuery, selectedNonResTag, favoriteIds, topFrequentNonResIds]);
@@ -844,8 +1101,12 @@ nonResRowIndex: null,
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const formatTextForCopy = (text) => {
+    return text;
+  };
+
   const handleCopy = (item) => {
-    const textToCopy = item.body;
+    const textToCopy = formatTextForCopy(item.body);
     let copied = false;
     try {
       const textarea = document.createElement('textarea');
@@ -865,86 +1126,9 @@ nonResRowIndex: null,
       setCopiedId(item.id);
       setUsageCounts((prev) => {
         const next = { ...prev, [item.id]: (prev[item.id] || 0) + 1 };
-        try {
-          localStorage.setItem('ftp_usage_v1', JSON.stringify(next));
-        } catch {
-          // ignore
-        }
+        try { localStorage.setItem('ftp_usage_v1', JSON.stringify(next)); } catch {}
         return next;
       });
-      setTimeout(() => {
-        setCopiedId((prev) => (prev === item.id ? null : prev));
-      }, 1500);
-    } else {
-      setCopyFallbackText(textToCopy);
-      setTimeout(() => {
-        if (fallbackRef.current) {
-          fallbackRef.current.focus();
-          fallbackRef.current.select();
-        }
-      }, 50);
-    }
-  };
-
-  const availableNonResTags = useMemo(() => {
-    const counts = new Map();
-    nonResItems.forEach((item) => {
-      if (!item.tag) return;
-      const tags = item.tag.split(',').map((t) => t.trim()).filter(Boolean);
-      tags.forEach((t) => {
-        counts.set(t, (counts.get(t) || 0) + 1);
-      });
-    });
-    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
-  }, [nonResItems]);
-
-  const filteredNonResItems = useMemo(() => {
-    const q = nonResSearchQuery.trim().toLowerCase();
-    const matched = nonResItems.filter((item) => {
-      if (selectedNonResTag !== 'ALL') {
-        const itemTags = item.tag ? item.tag.split(',').map((t) => t.trim()).filter(Boolean) : [];
-        if (!itemTags.includes(selectedNonResTag)) return false;
-      }
-      if (!q) return true;
-      return (
-        item.title.toLowerCase().includes(q) ||
-        item.body.toLowerCase().includes(q) ||
-        (item.tag && item.tag.toLowerCase().includes(q))
-      );
-    });
-    return matched.sort((a, b) => {
-      if (a.isNew && b.isNew) {
-        return (b.newCreatedAt || 0) - (a.newCreatedAt || 0);
-      }
-      if (a.isNew) return -1;
-      if (b.isNew) return 1;
-      return 0;
-    });
-  }, [nonResItems, nonResSearchQuery, selectedNonResTag]);
-
-  const toggleExpand = (id) => {
-    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const handleCopy = (item) => {
-    const textToCopy = item.body;
-    let copied = false;
-    try {
-      const textarea = document.createElement('textarea');
-      textarea.value = textToCopy;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.left = '-9999px';
-      document.body.appendChild(textarea);
-      textarea.select();
-      copied = document.execCommand('copy');
-      document.body.removeChild(textarea);
-    } catch {
-      copied = false;
-    }
-
-    if (copied) {
-      setCopiedId(item.id);
       setTimeout(() => {
         setCopiedId((prev) => (prev === item.id ? null : prev));
       }, 1500);
@@ -1040,6 +1224,7 @@ nonResRowIndex: null,
 
     setEditingItem(null);
   };
+
   const handleCreateTemplate = (e) => {
     e.preventDefault();
     if (!sheetRange) return;
@@ -1188,7 +1373,10 @@ nonResRowIndex: null,
     if (!sheetRange || selectedBulkIds.length === 0) return;
 
     const parseTags = (str) =>
-      (str || '').split(',').map((t) => t.trim()).filter(Boolean);
+      (str || '')
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
 
     const newTags = parseTags(bulkTagValue);
 
@@ -1306,6 +1494,7 @@ nonResRowIndex: null,
       )
     );
   };
+
   return (
     <div
       data-canvas-id="app-root"
@@ -1540,30 +1729,6 @@ nonResRowIndex: null,
                 </div>
               </>
             )}
-                     {showCancelCopyHint && (
-            <div
-              data-canvas-id="header-copy-hint"
-              className="mx-auto flex items-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs font-semibold shadow-sm"
-              style={{
-                backgroundColor: '#1E293B',
-                borderColor: THEME.primary,
-                color: '#FFFFFF',
-              }}
-            >
-              <Info className="h-4 w-4 shrink-0" style={{ color: '#38BDF8' }} />
-              <span style={{ color: '#FFFFFF' }}>
-                Скопировать текст можно с помощью нажатия на ячейку
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowCancelCopyHint(false)}
-                className="ml-1 rounded-md p-0.5 opacity-80 hover:opacity-100"
-                style={{ color: '#FFFFFF' }}
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          )}
             <div
               data-canvas-id="theme-switcher"
               className="inline-flex h-[42px] items-center rounded-xl border p-1"
@@ -1615,13 +1780,14 @@ nonResRowIndex: null,
                 color: isCompactMode ? THEME.primaryFg : THEME.fg,
               }}
             >
-              {isCompactMode ? <LayoutGrid className="h-4 w-4 shrink-0" /> : <Rows3 className="h-4 w-4 shrink-0" />}
-              <span data-canvas-id="compact-mode-toggle-text">
+              {isCompactMode ? <LayoutGrid className="h-4 w-4" /> : <Rows3 className="h-4 w-4" />}
+              <span data-canvas-id="compact-mode-toggle-text" className="hidden sm:inline">
                 {isCompactMode ? 'Полный вид' : 'Компактно'}
               </span>
             </button>
           </div>
         </header>
+
         {activeTab === 'templates' && (
         <div
           data-canvas-id="filter-toolbar"
@@ -1704,31 +1870,48 @@ nonResRowIndex: null,
                 {items.length}
               </span>
             </button>
-                        {favoriteTemplatesCount > 0 && (
-              <button
-                type="button"
-                data-canvas-id="tag-filter-favorites"
-                onClick={() => setSelectedTag('FAVORITES')}
-                className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors"
+            <button
+              type="button"
+              data-canvas-id="tag-filter-favorites"
+              onClick={() => setSelectedTag('FAVORITES')}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                !isDark && selectedTag !== 'FAVORITES'
+                  ? 'shadow-2xs hover:!bg-[#F8FAFC] hover:!border-[#94A3B8]'
+                  : 'shadow-sm'
+              }`}
+              style={{
+                backgroundColor: selectedTag === 'FAVORITES' ? THEME.primary : (isDark ? THEME.card : '#FFFFFF'),
+                borderColor: selectedTag === 'FAVORITES'
+                  ? THEME.primary
+                  : isDark
+                    ? 'rgba(255, 255, 255, 0.18)'
+                    : '#CBD5E1',
+                color: selectedTag === 'FAVORITES' ? THEME.primaryFg : (isDark ? THEME.fg : '#1E293B'),
+              }}
+            >
+              <Star className="h-3.5 w-3.5" style={{ color: selectedTag === 'FAVORITES' ? THEME.primaryFg : '#F59E0B' }} />
+              <span data-canvas-id="tag-filter-favorites-text">Избранное</span>
+              <span
+                data-canvas-id="tag-filter-favorites-count"
+                className="rounded-md px-1.5 py-0.5 font-mono text-[11px] leading-none"
                 style={{
-                  backgroundColor: selectedTag === 'FAVORITES' ? '#F59E0B' : (isDark ? THEME.card : '#FFFFFF'),
-                  borderColor: selectedTag === 'FAVORITES' ? '#F59E0B' : '#FBBF24',
-                  color: selectedTag === 'FAVORITES' ? '#0F172A' : (isDark ? '#FDE68A' : '#B45309'),
+                  backgroundColor: selectedTag === 'FAVORITES'
+                    ? 'rgba(255, 255, 255, 0.2)'
+                    : isDark
+                      ? 'rgba(255, 255, 255, 0.1)'
+                      : '#FEF3C7',
+                  color: selectedTag === 'FAVORITES' ? THEME.primaryFg : (isDark ? '#FDE68A' : '#92400E'),
                 }}
               >
-                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                <span>Избранное</span>
-                <span className="rounded-md bg-amber-400/20 px-1.5 py-0.5 font-mono text-[11px] leading-none">
-                  {favoriteTemplatesCount}
-                </span>
-              </button>
-            )}
-
+                {favoriteTemplatesCount}
+              </span>
+            </button>
             {availableTags.map((t) => {
               const active = selectedTag === t.name;
               const slug = encodeURIComponent(t.name);
               const tagColorId = tagColorsMap[t.name];
               const colorObj = tagColorId ? TEMPLATE_COLORS.find((c) => c.id === tagColorId) : null;
+
               const darkTag = colorObj ? DARK_TAG_STYLES[colorObj.id] : null;
 
               const btnStyle = colorObj
@@ -1804,6 +1987,7 @@ nonResRowIndex: null,
           </div>
         </div>
         )}
+
         {activeTab === 'nonresidents' && (
             <div
               data-canvas-id="nonres-filter-toolbar"
@@ -1886,30 +2070,48 @@ nonResRowIndex: null,
                     {nonResItems.length}
                   </span>
                 </button>
-                                {favoriteNonResCount > 0 && (
-                  <button
-                    type="button"
-                    data-canvas-id="nonres-tag-filter-favorites"
-                    onClick={() => setSelectedNonResTag('FAVORITES')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors"
+                <button
+                  type="button"
+                  data-canvas-id="nonres-tag-filter-favorites"
+                  onClick={() => setSelectedNonResTag('FAVORITES')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    !isDark && selectedNonResTag !== 'FAVORITES'
+                      ? 'shadow-2xs hover:!bg-[#F8FAFC] hover:!border-[#94A3B8]'
+                      : 'shadow-sm'
+                  }`}
+                  style={{
+                    backgroundColor: selectedNonResTag === 'FAVORITES' ? THEME.primary : (isDark ? THEME.card : '#FFFFFF'),
+                    borderColor: selectedNonResTag === 'FAVORITES'
+                      ? THEME.primary
+                      : isDark
+                        ? 'rgba(255, 255, 255, 0.18)'
+                        : '#CBD5E1',
+                    color: selectedNonResTag === 'FAVORITES' ? THEME.primaryFg : (isDark ? THEME.fg : '#1E293B'),
+                  }}
+                >
+                  <Star className="h-3.5 w-3.5" style={{ color: selectedNonResTag === 'FAVORITES' ? THEME.primaryFg : '#F59E0B' }} />
+                  <span data-canvas-id="nonres-tag-filter-favorites-text">Избранное</span>
+                  <span
+                    data-canvas-id="nonres-tag-filter-favorites-count"
+                    className="rounded-md px-1.5 py-0.5 font-mono text-[11px] leading-none"
                     style={{
-                      backgroundColor: selectedNonResTag === 'FAVORITES' ? '#F59E0B' : (isDark ? THEME.card : '#FFFFFF'),
-                      borderColor: selectedNonResTag === 'FAVORITES' ? '#F59E0B' : '#FBBF24',
-                      color: selectedNonResTag === 'FAVORITES' ? '#0F172A' : (isDark ? '#FDE68A' : '#B45309'),
+                      backgroundColor: selectedNonResTag === 'FAVORITES'
+                        ? 'rgba(255, 255, 255, 0.2)'
+                        : isDark
+                          ? 'rgba(255, 255, 255, 0.1)'
+                          : '#FEF3C7',
+                      color: selectedNonResTag === 'FAVORITES' ? THEME.primaryFg : (isDark ? '#FDE68A' : '#92400E'),
                     }}
                   >
-                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                    <span>Избранное</span>
-                    <span className="rounded-md bg-amber-400/20 px-1.5 py-0.5 font-mono text-[11px] leading-none">
-                      {favoriteNonResCount}
-                    </span>
-                  </button>
-                )}
+                    {favoriteNonResCount}
+                  </span>
+                </button>
                 {availableNonResTags.map((t) => {
                   const active = selectedNonResTag === t.name;
                   const slug = encodeURIComponent(t.name);
                   const tagColorId = tagColorsMap[t.name];
                   const colorObj = tagColorId ? TEMPLATE_COLORS.find((c) => c.id === tagColorId) : null;
+
                   const darkTag = colorObj ? DARK_TAG_STYLES[colorObj.id] : null;
 
                   const btnStyle = colorObj
@@ -2129,6 +2331,7 @@ nonResRowIndex: null,
             </div>
         )}
         </div>
+
         {activeTab === 'templates' ? (
           <>
         {filteredItems.length === 0 ? (
@@ -2167,7 +2370,7 @@ nonResRowIndex: null,
             {filteredItems.map((item) => {
               const isCopied = copiedId === item.id;
               const isExpanded = Boolean(expandedIds[item.id]);
-              const displayBody = item.body.replace(/^\s*\[~robot1c\]\s*/i, '');
+              const displayBody = formatTextForCopy(item.body).replace(/^\s*\[~robot1c\]\s*/i, '');
               const maxChars = gridCols >= 8 ? 52 : gridCols === 7 ? 64 : 85;
               const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').length > 2;
               const colorObj = item.color ? TEMPLATE_COLORS.find((c) => c.id === item.color) : null;
@@ -2180,33 +2383,32 @@ nonResRowIndex: null,
                   ? 'rgba(15, 23, 42, 0.1)'
                   : 'rgba(15, 23, 42, 0.08)';
 
-              const canDragCard = isSortMode && !item.isNew;
-              const isDragOver = canDragCard && dragOverItemId === item.id && draggedItemId !== item.id;
+              const isDragOver = isSortMode && dragOverItemId === item.id && draggedItemId !== item.id;
               const isBulkSelected = isBulkMode && selectedBulkIds.includes(item.id);
               return (
                 <div
                   key={item.id}
                   data-canvas-id={`macro-card-${item.id}`}
-                  draggable={canDragCard}
+                  draggable={isSortMode}
                   onDragStart={() => {
-                    if (!canDragCard) return;
+                    if (!isSortMode) return;
                     setDraggedItemId(item.id);
                   }}
                   onDragOver={(e) => {
-                    if (!canDragCard) return;
+                    if (!isSortMode) return;
                     e.preventDefault();
                     if (dragOverItemId !== item.id) {
                       setDragOverItemId(item.id);
                     }
                   }}
                   onDragLeave={() => {
-                    if (!canDragCard) return;
+                    if (!isSortMode) return;
                     if (dragOverItemId === item.id) {
                       setDragOverItemId(null);
                     }
                   }}
                   onDrop={(e) => {
-                    if (!canDragCard) return;
+                    if (!isSortMode) return;
                     e.preventDefault();
                     handleTemplateDrop(item.id);
                     setDraggedItemId(null);
@@ -2224,7 +2426,7 @@ nonResRowIndex: null,
                     }
                   }}
                   className={`group flex flex-col justify-between rounded-xl border ${gridCols >= 7 ? 'p-1.5' : 'p-2'} shadow-xs transition-all hover:shadow-md ${
-                    canDragCard ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
+                    isSortMode ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
                   }`}
                   style={{
                     background: colorObj ? (isDark ? colorObj.darkBg : colorObj.bg) : THEME.card,
@@ -2243,7 +2445,7 @@ nonResRowIndex: null,
                               : isDark
                                 ? 'rgba(255, 255, 255, 0.12)'
                                 : 'rgba(15, 23, 42, 0.09)',
-                    borderStyle: canDragCard ? 'dashed' : undefined,
+                    borderStyle: isSortMode ? 'dashed' : undefined,
                     borderWidth: isBulkSelected || isDragOver ? '2px' : !isCopied && item.isNew ? '1.5px' : undefined,
                     boxShadow: isBulkSelected
                       ? `0 0 0 3px ${THEME.primary}33`
@@ -2263,7 +2465,7 @@ nonResRowIndex: null,
                       style={{ borderColor: cardInnerBorder }}
                     >
                       <div data-canvas-id={`macro-card-${item.id}-title-wrap`} className="flex flex-wrap items-center gap-1.5">
-                        {canDragCard && (
+                        {isSortMode && (
                           <GripVertical
                             className="h-4 w-4 shrink-0"
                             style={{ color: cardBodyColor }}
@@ -2295,47 +2497,43 @@ nonResRowIndex: null,
                             {isBulkSelected && <Check className="h-3.5 w-3.5" />}
                           </span>
                         ) : (
-                                               <>
-                         <button
-                           type="button"
-                           onClick={(e) => {
-                             e.stopPropagation();
-                             toggleFavorite(item.id);
-                           }}
-                           title={favoriteIds.includes(item.id) ? 'Убрать из моих избранных' : 'Добавить в мои избранные'}
-                           className={`rounded-lg p-1.5 transition-opacity hover:bg-black/5 ${
-                             favoriteIds.includes(item.id)
-                               ? 'opacity-100'
-                               : 'opacity-0 group-hover:opacity-75 hover:!opacity-100'
-                           }`}
-                         >
-                           <Star
-                             className={`h-3.5 w-3.5 ${
-                               favoriteIds.includes(item.id)
-                                 ? 'fill-amber-400 text-amber-400'
-                                 : ''
-                             }`}
-                             style={!favoriteIds.includes(item.id) ? { color: cardBodyColor } : undefined}
-                           />
-                         </button>
-
-                          canEdit && isAdminUnlocked && (
+                          <>
                             <button
                               type="button"
-                              data-canvas-id={`macro-card-${item.id}-edit-btn`}
+                              data-canvas-id={`macro-card-${item.id}-fav-btn`}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                openEdit(item);
+                                toggleFavorite(item.id);
                               }}
-                                                     </>
-
-                              title="Редактировать шаблон"
-                              className="rounded-lg p-1.5 opacity-0 transition-opacity hover:bg-black/5 group-hover:opacity-70 hover:!opacity-100 focus:opacity-100"
-                              style={{ color: cardBodyColor }}
+                              title={favoriteIds.includes(item.id) ? 'Убрать из избранного' : 'В избранное'}
+                              className={`rounded-lg p-1.5 transition-opacity hover:bg-black/5 ${
+                                favoriteIds.includes(item.id)
+                                  ? 'opacity-100'
+                                  : 'opacity-0 group-hover:opacity-70 hover:!opacity-100 focus:opacity-100'
+                              }`}
+                              style={{ color: favoriteIds.includes(item.id) ? '#F59E0B' : cardBodyColor }}
                             >
-                              <Pencil className="h-3.5 w-3.5" />
+                              <Star
+                                className="h-3.5 w-3.5"
+                                fill={favoriteIds.includes(item.id) ? '#F59E0B' : 'none'}
+                              />
                             </button>
-                          )
+                            {canEdit && isAdminUnlocked && (
+                              <button
+                                type="button"
+                                data-canvas-id={`macro-card-${item.id}-edit-btn`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openEdit(item);
+                                }}
+                                title="Редактировать шаблон"
+                                className="rounded-lg p-1.5 opacity-0 transition-opacity hover:bg-black/5 group-hover:opacity-70 hover:!opacity-100 focus:opacity-100"
+                                style={{ color: cardBodyColor }}
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
@@ -2381,10 +2579,6 @@ nonResRowIndex: null,
                         data-canvas-id={`macro-card-${item.id}-footer-right`}
                         className="flex shrink-0 items-center gap-1"
                       >
-                                             {!item.isNew && !favoriteIds.includes(item.id) && (activeTab === 'templates' ? topFrequentTemplateIds : topFrequentNonResIds).includes(item.id) && (
-                       <Flame className="h-3.5 w-3.5 shrink-0 text-orange-500" title="Ваш частый шаблон" />
-                     )}
-
                         {isCopied ? (
                           <span
                             data-canvas-id={`macro-card-${item.id}-copied-badge`}
@@ -2452,7 +2646,7 @@ nonResRowIndex: null,
               <button
                 type="button"
                 data-canvas-id="bottom-contact-link"
-                onClick={() => followLink && followLink('https://google.com')}
+                onClick={() => followLink && followLink('https://mail.google.com/chat/u/0/#chat/dm?email=sugrigoryev@web-zaim.ru')}
                 title="Написать в Google Chat (sugrigoryev@web-zaim.ru)"
                 className="cursor-pointer font-semibold hover:underline"
                 style={{ color: THEME.primary }}
@@ -2501,7 +2695,7 @@ nonResRowIndex: null,
                 {filteredNonResItems.map((item) => {
                   const isCopied = copiedId === item.id;
                   const isExpanded = Boolean(expandedIds[item.id]);
-                  const displayBody = item.body.replace(/^\s*\[~robot1c\]\s*/i, '');
+                  const displayBody = formatTextForCopy(item.body).replace(/^\s*\[~robot1c\]\s*/i, '');
                   const maxChars = gridCols >= 8 ? 52 : gridCols === 7 ? 64 : 85;
                   const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').length > 2;
                   const colorObj = item.color ? TEMPLATE_COLORS.find((c) => c.id === item.color) : null;
@@ -2514,33 +2708,32 @@ nonResRowIndex: null,
                       ? 'rgba(15, 23, 42, 0.1)'
                       : 'rgba(15, 23, 42, 0.08)';
 
-                  const canDragCard = isSortMode && !item.isNew;
-                  const isDragOver = canDragCard && dragOverItemId === item.id && draggedItemId !== item.id;
+                  const isDragOver = isSortMode && dragOverItemId === item.id && draggedItemId !== item.id;
                   const isBulkSelected = isBulkMode && selectedBulkIds.includes(item.id);
                   return (
                     <div
                       key={item.id}
                       data-canvas-id={`nonres-card-${item.id}`}
-                      draggable={canDragCard}
+                      draggable={isSortMode}
                       onDragStart={() => {
-                        if (!canDragCard) return;
+                        if (!isSortMode) return;
                         setDraggedItemId(item.id);
                       }}
                       onDragOver={(e) => {
-                        if (!canDragCard) return;
+                        if (!isSortMode) return;
                         e.preventDefault();
                         if (dragOverItemId !== item.id) {
                           setDragOverItemId(item.id);
                         }
                       }}
                       onDragLeave={() => {
-                        if (!canDragCard) return;
+                        if (!isSortMode) return;
                         if (dragOverItemId === item.id) {
                           setDragOverItemId(null);
                         }
                       }}
                       onDrop={(e) => {
-                        if (!canDragCard) return;
+                        if (!isSortMode) return;
                         e.preventDefault();
                         handleNonResDrop(item.id);
                         setDraggedItemId(null);
@@ -2558,7 +2751,7 @@ nonResRowIndex: null,
                         }
                       }}
                       className={`group flex flex-col justify-between rounded-xl border ${gridCols >= 7 ? 'p-1.5' : 'p-2'} shadow-xs transition-all hover:shadow-md ${
-                        canDragCard ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
+                        isSortMode ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
                       }`}
                       style={{
                         background: colorObj ? (isDark ? colorObj.darkBg : colorObj.bg) : THEME.card,
@@ -2577,7 +2770,7 @@ nonResRowIndex: null,
                                   : isDark
                                     ? 'rgba(255, 255, 255, 0.12)'
                                     : 'rgba(15, 23, 42, 0.09)',
-                        borderStyle: canDragCard ? 'dashed' : undefined,
+                        borderStyle: isSortMode ? 'dashed' : undefined,
                         borderWidth: isBulkSelected || isDragOver ? '2px' : !isCopied && item.isNew ? '1.5px' : undefined,
                         boxShadow: isBulkSelected
                           ? `0 0 0 3px ${THEME.primary}33`
@@ -2597,7 +2790,7 @@ nonResRowIndex: null,
                           style={{ borderColor: cardInnerBorder }}
                         >
                           <div data-canvas-id={`nonres-card-${item.id}-title-wrap`} className="flex flex-wrap items-center gap-1.5">
-                            {canDragCard && (
+                            {isSortMode && (
                               <GripVertical
                                 className="h-4 w-4 shrink-0"
                                 style={{ color: cardBodyColor }}
@@ -2629,47 +2822,43 @@ nonResRowIndex: null,
                                 {isBulkSelected && <Check className="h-3.5 w-3.5" />}
                               </span>
                             ) : (
-                                                   <>
-                         <button
-                           type="button"
-                           onClick={(e) => {
-                             e.stopPropagation();
-                             toggleFavorite(item.id);
-                           }}
-                           title={favoriteIds.includes(item.id) ? 'Убрать из моих избранных' : 'Добавить в мои избранные'}
-                           className={`rounded-lg p-1.5 transition-opacity hover:bg-black/5 ${
-                             favoriteIds.includes(item.id)
-                               ? 'opacity-100'
-                               : 'opacity-0 group-hover:opacity-75 hover:!opacity-100'
-                           }`}
-                         >
-                           <Star
-                             className={`h-3.5 w-3.5 ${
-                               favoriteIds.includes(item.id)
-                                 ? 'fill-amber-400 text-amber-400'
-                                 : ''
-                             }`}
-                             style={!favoriteIds.includes(item.id) ? { color: cardBodyColor } : undefined}
-                           />
-                         </button>
-
-                              canEdit && isAdminUnlocked && (
+                              <>
                                 <button
                                   type="button"
-                                  data-canvas-id={`nonres-card-${item.id}-edit-btn`}
+                                  data-canvas-id={`nonres-card-${item.id}-fav-btn`}
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    openEdit(item);
+                                    toggleFavorite(item.id);
                                   }}
-                                                         </>
-
-                                  title="Редактировать шаблон"
-                                  className="rounded-lg p-1.5 opacity-0 transition-opacity hover:bg-black/5 group-hover:opacity-70 hover:!opacity-100 focus:opacity-100"
-                                  style={{ color: cardBodyColor }}
+                                  title={favoriteIds.includes(item.id) ? 'Убрать из избранного' : 'В избранное'}
+                                  className={`rounded-lg p-1.5 transition-opacity hover:bg-black/5 ${
+                                    favoriteIds.includes(item.id)
+                                      ? 'opacity-100'
+                                      : 'opacity-0 group-hover:opacity-70 hover:!opacity-100 focus:opacity-100'
+                                  }`}
+                                  style={{ color: favoriteIds.includes(item.id) ? '#F59E0B' : cardBodyColor }}
                                 >
-                                  <Pencil className="h-3.5 w-3.5" />
+                                  <Star
+                                    className="h-3.5 w-3.5"
+                                    fill={favoriteIds.includes(item.id) ? '#F59E0B' : 'none'}
+                                  />
                                 </button>
-                              )
+                                {canEdit && isAdminUnlocked && (
+                                  <button
+                                    type="button"
+                                    data-canvas-id={`nonres-card-${item.id}-edit-btn`}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      openEdit(item);
+                                    }}
+                                    title="Редактировать шаблон"
+                                    className="rounded-lg p-1.5 opacity-0 transition-opacity hover:bg-black/5 group-hover:opacity-70 hover:!opacity-100 focus:opacity-100"
+                                    style={{ color: cardBodyColor }}
+                                  >
+                                    <Pencil className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
+                              </>
                             )}
                           </div>
                         </div>
@@ -2715,10 +2904,6 @@ nonResRowIndex: null,
                             data-canvas-id={`nonres-card-${item.id}-footer-right`}
                             className="flex shrink-0 items-center gap-1"
                           >
-                                                 {!item.isNew && !favoriteIds.includes(item.id) && (activeTab === 'templates' ? topFrequentTemplateIds : topFrequentNonResIds).includes(item.id) && (
-                       <Flame className="h-3.5 w-3.5 shrink-0 text-orange-500" title="Ваш частый шаблон" />
-                     )}
-
                             {isCopied ? (
                               <span
                                 data-canvas-id={`nonres-card-${item.id}-copied-badge`}
@@ -2786,7 +2971,7 @@ nonResRowIndex: null,
                   <button
                     type="button"
                     data-canvas-id="nonres-bottom-contact-link"
-                    onClick={() => followLink && followLink('https://google.com')}
+                    onClick={() => followLink && followLink('https://mail.google.com/chat/u/0/#chat/dm?email=sugrigoryev@web-zaim.ru')}
                     title="Написать в Google Chat (sugrigoryev@web-zaim.ru)"
                     className="cursor-pointer font-semibold hover:underline"
                     style={{ color: THEME.primary }}
@@ -2992,6 +3177,7 @@ nonResRowIndex: null,
                     {filteredCancelReasons.additional.length}
                   </span>
                 </div>
+
                 <div data-canvas-id="cancellations-col-additional-list" className="flex flex-col gap-1.5">
                   {filteredCancelReasons.additional.length === 0 ? (
                     <div
@@ -3093,7 +3279,6 @@ nonResRowIndex: null,
                                 <span data-canvas-id={`cancel-row-${item.id}-copied-text`}>Скопировано</span>
                               </span>
                             )}
-
                             {canEdit && isAdminUnlocked && (
                               <div
                                 data-canvas-id={`cancel-row-${item.id}-actions`}
@@ -3154,7 +3339,7 @@ nonResRowIndex: null,
                   <button
                     type="button"
                     data-canvas-id="cancellations-bottom-contact-link"
-                    onClick={() => followLink && followLink('https://google.com')}
+                    onClick={() => followLink && followLink('https://mail.google.com/chat/u/0/#chat/dm?email=sugrigoryev@web-zaim.ru')}
                     title="Написать в Google Chat (sugrigoryev@web-zaim.ru)"
                     className="cursor-pointer font-semibold hover:underline"
                     style={{ color: THEME.primary }}
@@ -3166,6 +3351,44 @@ nonResRowIndex: null,
             </div>
           </div>
         )}
+
+        {showCancelCopyHint && (
+          <>
+            <style>{`
+              [data-canvas-id="cancellations-copy-toast"],
+              [data-canvas-id="cancellations-copy-toast"] span,
+              [data-canvas-id="cancellations-copy-toast"] button,
+              [data-canvas-id="cancellations-copy-toast"] svg {
+                color: #FFFFFF !important;
+              }
+            `}</style>
+            <div
+              data-canvas-id="cancellations-copy-toast"
+              className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-semibold sm:text-sm"
+              style={{
+                backgroundColor: '#1E293B',
+                borderColor: THEME.primary,
+                boxShadow: '0 8px 24px rgba(15, 23, 42, 0.35)',
+                color: '#FFFFFF',
+              }}
+            >
+              <Info className="h-4 w-4 shrink-0" style={{ color: '#FFFFFF' }} />
+              <span data-canvas-id="cancellations-copy-toast-text" style={{ color: '#FFFFFF' }}>
+                Скопировать текст можно с помощью нажатия на ячейку
+              </span>
+              <button
+                type="button"
+                data-canvas-id="cancellations-copy-toast-close"
+                onClick={() => setShowCancelCopyHint(false)}
+                className="ml-1 rounded-md p-1 opacity-80 hover:opacity-100"
+                style={{ color: '#FFFFFF' }}
+              >
+                <X className="h-3.5 w-3.5" style={{ color: '#FFFFFF' }} />
+              </button>
+            </div>
+          </>
+        )}
+
         {copyFallbackText !== null && (
           <div
             data-canvas-id="copy-fallback-modal-backdrop"
@@ -3231,7 +3454,7 @@ nonResRowIndex: null,
                     <button
                       type="button"
                       data-canvas-id="add-modal-contact-link"
-                      onClick={() => followLink && followLink('https://google.com')}
+                      onClick={() => followLink && followLink('https://mail.google.com/chat/u/0/#chat/dm?email=sugrigoryev@web-zaim.ru')}
                       title="Написать в Google Chat (sugrigoryev@web-zaim.ru)"
                       className="cursor-pointer font-semibold hover:underline"
                       style={{ color: THEME.primary }}
@@ -3249,6 +3472,7 @@ nonResRowIndex: null,
                   <X className="h-4 w-4" />
                 </button>
               </div>
+
               <div data-canvas-id="add-modal-field-title" className="mb-4">
                 <label
                   data-canvas-id="add-modal-label-title"
@@ -3358,6 +3582,7 @@ nonResRowIndex: null,
                   </div>
                 )}
               </div>
+
               <div data-canvas-id="add-modal-field-color" className="mb-5">
                 <label
                   data-canvas-id="add-modal-label-color"
@@ -3451,6 +3676,7 @@ nonResRowIndex: null,
             </form>
           </div>
         )}
+
         {editingItem && (
           <div
             data-canvas-id="edit-modal-backdrop"
@@ -3654,6 +3880,7 @@ nonResRowIndex: null,
                   );
                 })()}
               </div>
+
               <div data-canvas-id="edit-modal-field-color" className="mb-5">
                 <label
                   data-canvas-id="edit-modal-label-color"
@@ -3763,6 +3990,7 @@ nonResRowIndex: null,
             </form>
           </div>
         )}
+
         {deletingItem && (
           <div
             data-canvas-id="delete-modal-backdrop"
@@ -3853,6 +4081,7 @@ nonResRowIndex: null,
                   <X className="h-4 w-4" />
                 </button>
               </div>
+
               <div data-canvas-id="cancel-add-modal-field-category" className="mb-4">
                 <label
                   data-canvas-id="cancel-add-modal-label-category"
@@ -3999,6 +4228,7 @@ nonResRowIndex: null,
             </form>
           </div>
         )}
+
         {editingCancelItem && (
           <div
             data-canvas-id="cancel-edit-modal-backdrop"
@@ -4194,6 +4424,7 @@ nonResRowIndex: null,
             </form>
           </div>
         )}
+
         {deletingCancelItem && (
           <div
             data-canvas-id="cancel-delete-modal-backdrop"
@@ -4336,6 +4567,7 @@ nonResRowIndex: null,
             </form>
           </div>
         )}
+
         {isBulkMode && (activeTab === 'templates' || activeTab === 'nonresidents') && (
           <div
             data-canvas-id="bulk-action-bar"
@@ -4436,6 +4668,7 @@ nonResRowIndex: null,
                   <X className="h-4 w-4" />
                 </button>
               </div>
+
               <div data-canvas-id="bulk-edit-modal-color-section" className="mb-4">
                 <label
                   data-canvas-id="bulk-edit-modal-color-label"
@@ -4533,6 +4766,7 @@ nonResRowIndex: null,
                     );
                   })}
                 </div>
+
                 {(bulkTagAction === 'add' || bulkTagAction === 'replace') && (
                   <div data-canvas-id="bulk-edit-modal-tag-input-wrap">
                     <input
@@ -4620,5 +4854,4 @@ nonResRowIndex: null,
     </div>
   );
 }
-
 export default App;
