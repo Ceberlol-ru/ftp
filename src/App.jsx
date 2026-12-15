@@ -73,9 +73,9 @@ const DARK_TAG_STYLES = {
 
 const META_PREFIX = '__TEMPLATE_META__:';
 const GRID_COLS_CLASSES = {
-  6: 'grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6',
-  7: 'grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-7',
-  8: 'grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8',
+  6: 'grid grid-cols-1 gap-2 min-[2000px]:gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6',
+  7: 'grid grid-cols-1 gap-2 min-[2000px]:gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-7',
+  8: 'grid grid-cols-1 gap-2 min-[2000px]:gap-3 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8',
 };
 const CANCEL_PREFIX = '__CANCEL_REASONS__:';
 const TAG_COLORS_PREFIX = '__TAG_COLORS__:';
@@ -1515,7 +1515,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
         fontFamily: THEME.fontBody,
       }}
     >
-      <div data-canvas-id="main-container" className="mx-auto w-full max-w-[1840px]">
+<div data-canvas-id="main-container" className="mx-auto w-full max-w-[2480px]">
         <div
           data-canvas-id="sticky-top-container"
           className="sticky top-0 z-30 pt-3 pb-1"
@@ -2408,8 +2408,12 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
               const isCopied = copiedId === item.id;
               const isExpanded = Boolean(expandedIds[item.id]);
               const displayBody = formatTextForCopy(item.body).replace(/^\s*\[~robot1c\]\s*/i, '');
-              const maxChars = gridCols >= 8 ? 52 : gridCols === 7 ? 64 : 85;
-              const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').length > 2;
+const isUltraWide = typeof window !== 'undefined' && window.innerWidth >= 2000;
+const maxChars = isUltraWide
+  ? (gridCols >= 8 ? 115 : gridCols === 7 ? 135 : 165)
+  : (gridCols >= 8 ? 52 : gridCols === 7 ? 64 : 85);
+const maxLines = isUltraWide ? 3 : 2;
+const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').length > maxLines;
               const colorObj = item.color ? TEMPLATE_COLORS.find((c) => c.id === item.color) : null;
               const cardTitleColor = isDark ? '#F1F5F9' : colorObj ? '#0F172A' : THEME.fg;
               const cardBodyColor = isDark ? '#CBD5E1' : colorObj ? '#334155' : THEME.mutedText;
@@ -2462,7 +2466,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                       handleCopy(item);
                     }
                   }}
-                  className={`group flex flex-col justify-between rounded-xl border ${gridCols >= 7 ? 'p-1.5' : 'p-2'} shadow-xs transition-all hover:shadow-md ${
+                  className={`group flex flex-col justify-between rounded-xl border ${gridCols >= 7 ? 'p-1.5 min-[2000px]:p-2.5' : 'p-2 min-[2000px]:p-3'} shadow-xs transition-all hover:shadow-md ${
                     isSortMode ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
                   }`}
                   style={{
@@ -2510,7 +2514,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                         )}
                         <h2
                           data-canvas-id={`macro-card-${item.id}-title`}
-                          className={`${gridCols >= 7 ? 'text-[13.5px]' : 'text-[15px]'} font-bold leading-snug`}
+className={`${gridCols >= 7 ? 'text-[13.5px] min-[2000px]:text-[15.5px]' : 'text-[15px] min-[2000px]:text-[17px]'} font-bold leading-snug`}
                           style={{ color: cardTitleColor }}
                         >
                           {renderHighlighted(item.title, searchQuery)}
@@ -2578,9 +2582,9 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                     {!isCompactMode && (
                       <p
                         data-canvas-id={`macro-card-${item.id}-body`}
-                        className={`whitespace-pre-line text-xs leading-snug ${
-                          needsCollapse && !isExpanded ? 'line-clamp-2' : ''
-                        }`}
+                       className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug ${
+  needsCollapse && !isExpanded ? 'line-clamp-2 min-[2000px]:line-clamp-3' : ''
+}`}
                         style={{ color: cardBodyColor }}
                       >
                         {renderHighlighted(displayBody, searchQuery)}
@@ -2741,8 +2745,12 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                   const isCopied = copiedId === item.id;
                   const isExpanded = Boolean(expandedIds[item.id]);
                   const displayBody = formatTextForCopy(item.body).replace(/^\s*\[~robot1c\]\s*/i, '');
-                  const maxChars = gridCols >= 8 ? 52 : gridCols === 7 ? 64 : 85;
-                  const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').length > 2;
+const isUltraWide = typeof window !== 'undefined' && window.innerWidth >= 2000;
+const maxChars = isUltraWide
+  ? (gridCols >= 8 ? 115 : gridCols === 7 ? 135 : 165)
+  : (gridCols >= 8 ? 52 : gridCols === 7 ? 64 : 85);
+const maxLines = isUltraWide ? 3 : 2;
+const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').length > maxLines;
                   const colorObj = item.color ? TEMPLATE_COLORS.find((c) => c.id === item.color) : null;
                   const cardTitleColor = isDark ? '#F1F5F9' : colorObj ? '#0F172A' : THEME.fg;
                   const cardBodyColor = isDark ? '#CBD5E1' : colorObj ? '#334155' : THEME.mutedText;
@@ -2795,7 +2803,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                           handleCopy(item);
                         }
                       }}
-                      className={`group flex flex-col justify-between rounded-xl border ${gridCols >= 7 ? 'p-1.5' : 'p-2'} shadow-xs transition-all hover:shadow-md ${
+                      className={`group flex flex-col justify-between rounded-xl border ${gridCols >= 7 ? 'p-1.5 min-[2000px]:p-2.5' : 'p-2 min-[2000px]:p-3'} shadow-xs transition-all hover:shadow-md ${
                         isSortMode ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
                       }`}
                       style={{
@@ -2843,7 +2851,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                             )}
                             <h2
                               data-canvas-id={`nonres-card-${item.id}-title`}
-                              className={`${gridCols >= 7 ? 'text-[13.5px]' : 'text-[15px]'} font-bold leading-snug`}
+className={`${gridCols >= 7 ? 'text-[13.5px] min-[2000px]:text-[15.5px]' : 'text-[15px] min-[2000px]:text-[17px]'} font-bold leading-snug`}
                               style={{ color: cardTitleColor }}
                             >
                               {renderHighlighted(item.title, nonResSearchQuery)}
@@ -2911,9 +2919,9 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                         {!isCompactMode && (
                           <p
                             data-canvas-id={`nonres-card-${item.id}-body`}
-                            className={`whitespace-pre-line text-xs leading-snug ${
-                              needsCollapse && !isExpanded ? 'line-clamp-2' : ''
-                            }`}
+                          className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug ${
+  needsCollapse && !isExpanded ? 'line-clamp-2 min-[2000px]:line-clamp-3' : ''
+}`}
                             style={{ color: cardBodyColor }}
                           >
                             {renderHighlighted(displayBody, nonResSearchQuery)}
@@ -3036,7 +3044,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
             </div>
           </>
         ) : (
-          <div data-canvas-id="cancellations-view" className="mx-auto w-full max-w-[1840px]">
+<div data-canvas-id="main-container" className="mx-auto w-full max-w-[2480px]">
             <div
               data-canvas-id="cancellations-columns-grid"
               className="grid grid-cols-1 gap-6 lg:grid-cols-2"
