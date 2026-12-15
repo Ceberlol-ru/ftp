@@ -15,7 +15,7 @@ function RootWrapper() {
       const res = await fetch(`${API_URL}?t=${Date.now()}`);
       const json = await res.json();
       const rawRows = json.rows || [];
-      const hasEmptyFirstCol = rawRows.length > 0 && rawRows.every((r) => !r.row[0] || String(r.row[0]).trim() === '');
+      const hasEmptyFirstCol = rawRows.length > 0 && (!rawRows[0].row[0] || String(rawRows[0].row[0]).trim() === '');
       const normalizedRows = hasEmptyFirstCol
         ? rawRows.map((r) => ({ ...r, row: r.row.slice(1) }))
         : rawRows;
