@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import './index.css';
 
-const API_URL = 'https://google.com';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxqyWSqTT3_-OdvlWuyX6hxpMZAYjHe1Wu6AcFzPfQiunEt5I9lC32lIpYQX9T-gMYZ/exec';
 
 function RootWrapper() {
   const [sheetData, setSheetData] = useState(null);
