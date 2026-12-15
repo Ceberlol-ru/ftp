@@ -14,7 +14,12 @@ function RootWrapper() {
     try {
       const res = await fetch(`${API_URL}?t=${Date.now()}`);
       const json = await res.json();
-      setSheetData([{ index_: 0, data: json.rows || [] }]);
+      const rawRows = json.rows || [];
+      const hasEmptyFirstCol = rawRows.length > 0 && rawRows.every((r) => !r.row[0] || String(r.row[0]).trim() === '');
+      const normalizedRows = hasEmptyFirstCol
+        ? rawRows.map((r) => ({ ...r, row: r.row.slice(1) }))
+        : rawRows;
+      setSheetData([{ index_: 0, data: normalizedRows, _shiftCol: hasEmptyFirstCol }]);
       setError(null);
     } catch (err) {
       setError('Не удалось загрузить данные из Google Таблицы. Проверьте интернет-соединение.');
@@ -40,18 +45,18 @@ function RootWrapper() {
     }
   };
 
+  const shiftRowData = (rowData) => {
+    const needShift = sheetData && sheetData[0] && sheetData[0]._shiftCol;
+    if (!needShift || !Array.isArray(rowData)) return rowData;
+    return [undefined, ...rowData];
+  };
+
   const updateItem = (sheetIdx, rowIndex, rowData) => {
-    const normalized = Array.isArray(rowData) && rowData.length === 1 && typeof rowData[0] === 'string' && rowData[0].startsWith('__')
-      ? ['', rowData[0]]
-      : rowData;
-    sendMutation({ action: 'update', rowIndex, rowData: normalized });
+    sendMutation({ action: 'update', rowIndex, rowData: shiftRowData(rowData) });
   };
 
   const insertItem = (sheetIdx, rowIndex, rowData) => {
-    const normalized = Array.isArray(rowData) && rowData.length === 1
-      ? ['', rowData[0]]
-      : rowData;
-    sendMutation({ action: 'insert', rowIndex, rowData: normalized });
+    sendMutation({ action: 'insert', rowIndex, rowData: shiftRowData(rowData) });
   };
 
   const deleteItem = (sheetIdx, rowIndex) => {
