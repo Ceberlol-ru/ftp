@@ -788,103 +788,6 @@ nonResRowIndex: null,
       return 0;
     });
   }, [items, searchQuery, selectedTag, metaMap, favoriteIds, topFrequentTemplateIds]);
-
-  const availableNonResTags = useMemo(() => {
-    const counts = new Map();
-    nonResItems.forEach((item) => {
-      if (!item.tag) return;
-      const tags = item.tag.split(',').map((t) => t.trim()).filter(Boolean);
-      tags.forEach((t) => {
-        counts.set(t, (counts.get(t) || 0) + 1);
-      });
-    });
-    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
-  }, [nonResItems]);
-
-  const filteredNonResItems = useMemo(() => {
-    const q = nonResSearchQuery.trim().toLowerCase();
-    const matched = nonResItems.filter((item) => {
-      if (selectedNonResTag === 'FAVORITES') {
-        if (!favoriteIds.includes(item.id)) return false;
-      } else if (selectedNonResTag !== 'ALL') {
-        const itemTags = item.tag ? item.tag.split(',').map((t) => t.trim()).filter(Boolean) : [];
-        if (!itemTags.includes(selectedNonResTag)) return false;
-      }
-      if (!q) return true;
-      return (
-        item.title.toLowerCase().includes(q) ||
-        item.body.toLowerCase().includes(q) ||
-        (item.tag && item.tag.toLowerCase().includes(q))
-      );
-    });
-    const useSmartPriority = selectedNonResTag === 'ALL' && !q;
-
-    return matched.sort((a, b) => {
-      if (a.isNew && b.isNew) return (b.newCreatedAt || 0) - (a.newCreatedAt || 0);
-      if (a.isNew) return -1;
-      if (b.isNew) return 1;
-
-      if (useSmartPriority) {
-        const aFav = favoriteIds.includes(a.id);
-        const bFav = favoriteIds.includes(b.id);
-        if (aFav !== bFav) return aFav ? -1 : 1;
-
-        const aFreqIdx = topFrequentNonResIds.indexOf(a.id);
-        const bFreqIdx = topFrequentNonResIds.indexOf(b.id);
-        if (aFreqIdx !== -1 || bFreqIdx !== -1) {
-          if (aFreqIdx !== -1 && bFreqIdx !== -1) return aFreqIdx - bFreqIdx;
-          return aFreqIdx !== -1 ? -1 : 1;
-        }
-      }
-      return 0;
-    });
-  }, [nonResItems, nonResSearchQuery, selectedNonResTag, favoriteIds, topFrequentNonResIds]);
-
-  const toggleExpand = (id) => {
-    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const handleCopy = (item) => {
-    const textToCopy = item.body;
-    let copied = false;
-    try {
-      const textarea = document.createElement('textarea');
-      textarea.value = textToCopy;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.left = '-9999px';
-      document.body.appendChild(textarea);
-      textarea.select();
-      copied = document.execCommand('copy');
-      document.body.removeChild(textarea);
-    } catch {
-      copied = false;
-    }
-
-    if (copied) {
-      setCopiedId(item.id);
-      setUsageCounts((prev) => {
-        const next = { ...prev, [item.id]: (prev[item.id] || 0) + 1 };
-        try {
-          localStorage.setItem('ftp_usage_v1', JSON.stringify(next));
-        } catch {
-          // ignore
-        }
-        return next;
-      });
-      setTimeout(() => {
-        setCopiedId((prev) => (prev === item.id ? null : prev));
-      }, 1500);
-    } else {
-      setCopyFallbackText(textToCopy);
-      setTimeout(() => {
-        if (fallbackRef.current) {
-          fallbackRef.current.focus();
-          fallbackRef.current.select();
-        }
-      }, 50);
-    }
-  };
   const openEdit = (item) => {
     setEditingItem(item);
     setEditTitle(item.title);
@@ -2261,7 +2164,6 @@ nonResRowIndex: null,
                             </button>
                           )
                         )}
-                       </>
                       </div>
                     </div>
 
@@ -2276,6 +2178,7 @@ nonResRowIndex: null,
                         {renderHighlighted(displayBody, searchQuery)}
                       </p>
                     )}
+                  </>
                   </div>
 
                   {(!isCompactMode || isCopied || item.isNew) && (
