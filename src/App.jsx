@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { Search, Copy, Check, Pencil, Trash2, Plus, X, Tag, Sun, Moon, Info, GripVertical, Rows3, LayoutGrid } from 'lucide-react';
+import { Search, Copy, Check, Pencil, Trash2, Plus, X, Tag, Sun, Moon, Info, GripVertical, Rows3, LayoutGrid, Flame, Star } from 'lucide-react';
 
 const LIGHT_THEME = {
   name: 'Breeze',
@@ -229,8 +229,6 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
       return next;
     });
   };
-  const [showThemeHint, setShowThemeHint] = useState(true);
-  const [isHintVisible, setIsHintVisible] = useState(true);
   const THEME = isDark ? DARK_THEME : LIGHT_THEME;
 
   const handleThemeChange = (nextDark) => {
@@ -242,16 +240,36 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     }
   };
 
-  useEffect(() => {
-    const fadeInTimer = setTimeout(() => setIsHintVisible(true), 50);
-    const fadeOutTimer = setTimeout(() => setIsHintVisible(false), 6000);
-    const hideTimer = setTimeout(() => setShowThemeHint(false), 7000);
-    return () => {
-      clearTimeout(fadeInTimer);
-      clearTimeout(fadeOutTimer);
-      clearTimeout(hideTimer);
-    };
-  }, []);
+  const [favoriteIds, setFavoriteIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ftp_favorites_v1');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const toggleFavorite = (id) => {
+    setFavoriteIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem('ftp_favorites_v1', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const [usageCounts, setUsageCounts] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ftp_usage_v1');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
 
   const [activeTab, setActiveTab] = useState('templates');
   const [showCancelCopyHint, setShowCancelCopyHint] = useState(true);
@@ -698,10 +716,38 @@ nonResRowIndex: null,
     return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
   }, [items]);
 
+  const topFrequentTemplateIds = useMemo(() => {
+    return items
+      .filter((it) => !it.isNew && !favoriteIds.includes(it.id) && (usageCounts[it.id] || 0) >= 2)
+      .sort((a, b) => (usageCounts[b.id] || 0) - (usageCounts[a.id] || 0))
+      .slice(0, 7)
+      .map((it) => it.id);
+  }, [items, favoriteIds, usageCounts]);
+
+  const topFrequentNonResIds = useMemo(() => {
+    return nonResItems
+      .filter((it) => !it.isNew && !favoriteIds.includes(it.id) && (usageCounts[it.id] || 0) >= 2)
+      .sort((a, b) => (usageCounts[b.id] || 0) - (usageCounts[a.id] || 0))
+      .slice(0, 7)
+      .map((it) => it.id);
+  }, [nonResItems, favoriteIds, usageCounts]);
+
+  const favoriteTemplatesCount = useMemo(
+    () => items.filter((it) => favoriteIds.includes(it.id)).length,
+    [items, favoriteIds]
+  );
+
+  const favoriteNonResCount = useMemo(
+    () => nonResItems.filter((it) => favoriteIds.includes(it.id)).length,
+    [nonResItems, favoriteIds]
+  );
+
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const matched = items.filter((item) => {
-      if (selectedTag !== 'ALL') {
+      if (selectedTag === 'FAVORITES') {
+        if (!favoriteIds.includes(item.id)) return false;
+      } else if (selectedTag !== 'ALL') {
         const itemTags = item.tag ? item.tag.split(',').map((t) => t.trim()).filter(Boolean) : [];
         if (!itemTags.includes(selectedTag)) return false;
       }
@@ -714,13 +760,25 @@ nonResRowIndex: null,
     });
     const savedOrder = Array.isArray(metaMap.__order) ? metaMap.__order : null;
     const orderIndexMap = savedOrder ? new Map(savedOrder.map((id, idx) => [id, idx])) : null;
+    const useSmartPriority = selectedTag === 'ALL' && !q;
 
     return matched.sort((a, b) => {
-      if (a.isNew && b.isNew) {
-        return (b.newCreatedAt || 0) - (a.newCreatedAt || 0);
-      }
+      if (a.isNew && b.isNew) return (b.newCreatedAt || 0) - (a.newCreatedAt || 0);
       if (a.isNew) return -1;
       if (b.isNew) return 1;
+
+      if (useSmartPriority) {
+        const aFav = favoriteIds.includes(a.id);
+        const bFav = favoriteIds.includes(b.id);
+        if (aFav !== bFav) return aFav ? -1 : 1;
+
+        const aFreqIdx = topFrequentTemplateIds.indexOf(a.id);
+        const bFreqIdx = topFrequentTemplateIds.indexOf(b.id);
+        if (aFreqIdx !== -1 || bFreqIdx !== -1) {
+          if (aFreqIdx !== -1 && bFreqIdx !== -1) return aFreqIdx - bFreqIdx;
+          return aFreqIdx !== -1 ? -1 : 1;
+        }
+      }
 
       if (orderIndexMap) {
         const idxA = orderIndexMap.has(a.id) ? orderIndexMap.get(a.id) : Number.MAX_SAFE_INTEGER;
@@ -729,7 +787,104 @@ nonResRowIndex: null,
       }
       return 0;
     });
-  }, [items, searchQuery, selectedTag, metaMap]);
+  }, [items, searchQuery, selectedTag, metaMap, favoriteIds, topFrequentTemplateIds]);
+
+  const availableNonResTags = useMemo(() => {
+    const counts = new Map();
+    nonResItems.forEach((item) => {
+      if (!item.tag) return;
+      const tags = item.tag.split(',').map((t) => t.trim()).filter(Boolean);
+      tags.forEach((t) => {
+        counts.set(t, (counts.get(t) || 0) + 1);
+      });
+    });
+    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
+  }, [nonResItems]);
+
+  const filteredNonResItems = useMemo(() => {
+    const q = nonResSearchQuery.trim().toLowerCase();
+    const matched = nonResItems.filter((item) => {
+      if (selectedNonResTag === 'FAVORITES') {
+        if (!favoriteIds.includes(item.id)) return false;
+      } else if (selectedNonResTag !== 'ALL') {
+        const itemTags = item.tag ? item.tag.split(',').map((t) => t.trim()).filter(Boolean) : [];
+        if (!itemTags.includes(selectedNonResTag)) return false;
+      }
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.body.toLowerCase().includes(q) ||
+        (item.tag && item.tag.toLowerCase().includes(q))
+      );
+    });
+    const useSmartPriority = selectedNonResTag === 'ALL' && !q;
+
+    return matched.sort((a, b) => {
+      if (a.isNew && b.isNew) return (b.newCreatedAt || 0) - (a.newCreatedAt || 0);
+      if (a.isNew) return -1;
+      if (b.isNew) return 1;
+
+      if (useSmartPriority) {
+        const aFav = favoriteIds.includes(a.id);
+        const bFav = favoriteIds.includes(b.id);
+        if (aFav !== bFav) return aFav ? -1 : 1;
+
+        const aFreqIdx = topFrequentNonResIds.indexOf(a.id);
+        const bFreqIdx = topFrequentNonResIds.indexOf(b.id);
+        if (aFreqIdx !== -1 || bFreqIdx !== -1) {
+          if (aFreqIdx !== -1 && bFreqIdx !== -1) return aFreqIdx - bFreqIdx;
+          return aFreqIdx !== -1 ? -1 : 1;
+        }
+      }
+      return 0;
+    });
+  }, [nonResItems, nonResSearchQuery, selectedNonResTag, favoriteIds, topFrequentNonResIds]);
+
+  const toggleExpand = (id) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleCopy = (item) => {
+    const textToCopy = item.body;
+    let copied = false;
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = textToCopy;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      copied = document.execCommand('copy');
+      document.body.removeChild(textarea);
+    } catch {
+      copied = false;
+    }
+
+    if (copied) {
+      setCopiedId(item.id);
+      setUsageCounts((prev) => {
+        const next = { ...prev, [item.id]: (prev[item.id] || 0) + 1 };
+        try {
+          localStorage.setItem('ftp_usage_v1', JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+      setTimeout(() => {
+        setCopiedId((prev) => (prev === item.id ? null : prev));
+      }, 1500);
+    } else {
+      setCopyFallbackText(textToCopy);
+      setTimeout(() => {
+        if (fallbackRef.current) {
+          fallbackRef.current.focus();
+          fallbackRef.current.select();
+        }
+      }, 50);
+    }
+  };
 
   const availableNonResTags = useMemo(() => {
     const counts = new Map();
@@ -1385,38 +1540,30 @@ nonResRowIndex: null,
                 </div>
               </>
             )}
-            {showThemeHint && (
-              <>
-                <style>{`
-                  @keyframes themeHintNudge {
-                    0%, 100% { transform: translateX(0px); }
-                    50% { transform: translateX(-6px); }
-                  }
-                  [data-canvas-id="theme-hint-tooltip"],
-                  [data-canvas-id="theme-hint-tooltip"] p {
-                    color: #FFFFFF !important;
-                    margin: 0 !important;
-                  }
-                `}</style>
-                <div
-                  data-canvas-id="theme-hint-tooltip"
-                  className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold"
-                  style={{
-                    backgroundColor: '#1E293B',
-                    borderColor: THEME.primary,
-                    boxShadow: '0 8px 24px rgba(15, 23, 42, 0.35)',
-                    color: '#FFFFFF',
-                    opacity: isHintVisible ? 1 : 0,
-                    transition: 'opacity 1s ease-in-out',
-                    animation: 'themeHintNudge 1.4s ease-in-out infinite',
-                  }}
-                >
-                  <p data-canvas-id="theme-hint-text" className="m-0 font-semibold" style={{ color: '#FFFFFF' }}>
-                    Можно изменить тему, по умолчанию тема применяется из Windows →
-                  </p>
-                </div>
-              </>
-            )}
+                     {showCancelCopyHint && (
+            <div
+              data-canvas-id="header-copy-hint"
+              className="mx-auto flex items-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs font-semibold shadow-sm"
+              style={{
+                backgroundColor: '#1E293B',
+                borderColor: THEME.primary,
+                color: '#FFFFFF',
+              }}
+            >
+              <Info className="h-4 w-4 shrink-0" style={{ color: '#38BDF8' }} />
+              <span style={{ color: '#FFFFFF' }}>
+                Скопировать текст можно с помощью нажатия на ячейку
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowCancelCopyHint(false)}
+                className="ml-1 rounded-md p-0.5 opacity-80 hover:opacity-100"
+                style={{ color: '#FFFFFF' }}
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
             <div
               data-canvas-id="theme-switcher"
               className="inline-flex h-[42px] items-center rounded-xl border p-1"
@@ -2919,43 +3066,6 @@ nonResRowIndex: null,
               </div>
             </div>
           </div>
-        )}
-
-        {showCancelCopyHint && (
-          <>
-            <style>{`
-              [data-canvas-id="cancellations-copy-toast"],
-              [data-canvas-id="cancellations-copy-toast"] span,
-              [data-canvas-id="cancellations-copy-toast"] button,
-              [data-canvas-id="cancellations-copy-toast"] svg {
-                color: #FFFFFF !important;
-              }
-            `}</style>
-            <div
-              data-canvas-id="cancellations-copy-toast"
-              className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-semibold sm:text-sm"
-              style={{
-                backgroundColor: '#1E293B',
-                borderColor: THEME.primary,
-                boxShadow: '0 8px 24px rgba(15, 23, 42, 0.35)',
-                color: '#FFFFFF',
-              }}
-            >
-              <Info className="h-4 w-4 shrink-0" style={{ color: '#FFFFFF' }} />
-              <span data-canvas-id="cancellations-copy-toast-text" style={{ color: '#FFFFFF' }}>
-                Скопировать текст можно с помощью нажатия на ячейку
-              </span>
-              <button
-                type="button"
-                data-canvas-id="cancellations-copy-toast-close"
-                onClick={() => setShowCancelCopyHint(false)}
-                className="ml-1 rounded-md p-1 opacity-80 hover:opacity-100"
-                style={{ color: '#FFFFFF' }}
-              >
-                <X className="h-3.5 w-3.5" style={{ color: '#FFFFFF' }} />
-              </button>
-            </div>
-          </>
         )}
         {copyFallbackText !== null && (
           <div
