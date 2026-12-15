@@ -984,7 +984,17 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     () => nonResItems.filter((it) => favoriteIds.includes(it.id)).length,
     [nonResItems, favoriteIds]
   );
+  useEffect(() => {
+    if (selectedTag === 'FAVORITES' && favoriteTemplatesCount === 0) {
+      setSelectedTag('ALL');
+    }
+  }, [selectedTag, favoriteTemplatesCount]);
 
+  useEffect(() => {
+    if (selectedNonResTag === 'FAVORITES' && favoriteNonResCount === 0) {
+      setSelectedNonResTag('ALL');
+    }
+  }, [selectedNonResTag, favoriteNonResCount]);
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const matched = items.filter((item) => {
@@ -1870,6 +1880,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                 {items.length}
               </span>
             </button>
+            {favoriteTemplatesCount > 0 && (
             <button
               type="button"
               data-canvas-id="tag-filter-favorites"
@@ -1906,6 +1917,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                 {favoriteTemplatesCount}
               </span>
             </button>
+            )}
             {availableTags.map((t) => {
               const active = selectedTag === t.name;
               const slug = encodeURIComponent(t.name);
@@ -2070,6 +2082,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                     {nonResItems.length}
                   </span>
                 </button>
+                {favoriteNonResCount > 0 && (
                 <button
                   type="button"
                   data-canvas-id="nonres-tag-filter-favorites"
@@ -2106,6 +2119,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                     {favoriteNonResCount}
                   </span>
                 </button>
+                )}
                 {availableNonResTags.map((t) => {
                   const active = selectedNonResTag === t.name;
                   const slug = encodeURIComponent(t.name);
