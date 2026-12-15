@@ -1648,6 +1648,30 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
           </div>
 
           <div
+                      {showCancelCopyHint && (
+            <div
+              data-canvas-id="header-copy-hint"
+              className="mx-auto flex items-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs font-semibold shadow-sm"
+              style={{
+                backgroundColor: '#1E293B',
+                borderColor: THEME.primary,
+                color: '#FFFFFF',
+              }}
+            >
+              <Info className="h-4 w-4 shrink-0" style={{ color: '#38BDF8' }} />
+              <span style={{ color: '#FFFFFF' }}>
+                Скопировать текст можно с помощью нажатия на ячейку
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowCancelCopyHint(false)}
+                className="ml-1 rounded-md p-0.5 opacity-80 hover:opacity-100"
+                style={{ color: '#FFFFFF' }}
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
             data-canvas-id="header-controls"
             className="flex flex-wrap items-center gap-2"
           >
@@ -3365,44 +3389,6 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
             </div>
           </div>
         )}
-
-        {showCancelCopyHint && (
-          <>
-            <style>{`
-              [data-canvas-id="cancellations-copy-toast"],
-              [data-canvas-id="cancellations-copy-toast"] span,
-              [data-canvas-id="cancellations-copy-toast"] button,
-              [data-canvas-id="cancellations-copy-toast"] svg {
-                color: #FFFFFF !important;
-              }
-            `}</style>
-            <div
-              data-canvas-id="cancellations-copy-toast"
-              className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-semibold sm:text-sm"
-              style={{
-                backgroundColor: '#1E293B',
-                borderColor: THEME.primary,
-                boxShadow: '0 8px 24px rgba(15, 23, 42, 0.35)',
-                color: '#FFFFFF',
-              }}
-            >
-              <Info className="h-4 w-4 shrink-0" style={{ color: '#FFFFFF' }} />
-              <span data-canvas-id="cancellations-copy-toast-text" style={{ color: '#FFFFFF' }}>
-                Скопировать текст можно с помощью нажатия на ячейку
-              </span>
-              <button
-                type="button"
-                data-canvas-id="cancellations-copy-toast-close"
-                onClick={() => setShowCancelCopyHint(false)}
-                className="ml-1 rounded-md p-1 opacity-80 hover:opacity-100"
-                style={{ color: '#FFFFFF' }}
-              >
-                <X className="h-3.5 w-3.5" style={{ color: '#FFFFFF' }} />
-              </button>
-            </div>
-          </>
-        )}
-
         {copyFallbackText !== null && (
           <div
             data-canvas-id="copy-fallback-modal-backdrop"
