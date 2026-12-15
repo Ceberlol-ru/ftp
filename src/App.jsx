@@ -2689,7 +2689,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
             })}
           </div>
         )}
-
+            
         <div
           data-canvas-id="bottom-add-bar"
           className="mt-4 flex w-full flex-wrap items-center justify-between gap-2 border-t pt-4"
