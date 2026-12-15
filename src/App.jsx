@@ -2588,75 +2588,43 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                     )}
                   </div>
 
-                      {(!isCompactMode || isCopied || item.isNew || topFrequentNonResIds.includes(item.id)) && (
-                        <div
-                          data-canvas-id={`nonres-card-${item.id}-footer`}
-                          className={`flex items-center justify-between gap-2 ${isCompactMode ? 'mt-1' : 'mt-1.5 min-h-[20px]'}`}
+                  {(!isCompactMode || isCopied || item.isNew || topFrequentTemplateIds.includes(item.id)) && (
+                    <div
+                      data-canvas-id={`macro-card-${item.id}-footer`}
+                      className={`flex items-center justify-between gap-2 ${isCompactMode ? 'mt-1' : 'mt-1.5 min-h-[20px]'}`}
+                    >
+                      {!isCompactMode && needsCollapse ? (
+                        <button
+                          type="button"
+                          data-canvas-id={`macro-card-${item.id}-expand-btn`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleExpand(item.id);
+                          }}
+                          className="text-[11px] font-semibold hover:underline"
+                          style={{ color: cardExpandColor }}
                         >
-                          {!isCompactMode && needsCollapse ? (
-                            <button
-                              type="button"
-                              data-canvas-id={`nonres-card-${item.id}-expand-btn`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleExpand(item.id);
-                              }}
-                              className="text-[11px] font-semibold hover:underline"
-                              style={{ color: cardExpandColor }}
-                            >
-                              <span data-canvas-id={`nonres-card-${item.id}-expand-text`}>
-                                {isExpanded ? 'Свернуть' : 'Раскрыть'}
-                              </span>
-                            </button>
-                          ) : (
-                            <span data-canvas-id={`nonres-card-${item.id}-expand-placeholder`} />
-                          )}
-
-                          <div
-                            data-canvas-id={`nonres-card-${item.id}-footer-right`}
-                            className="flex shrink-0 items-center gap-1"
-                          >
-                            {!item.isNew && !favoriteIds.includes(item.id) && topFrequentNonResIds.includes(item.id) && (
-                              <span
-                                data-canvas-id={`nonres-card-${item.id}-frequent-badge`}
-                                title="Ваш частый шаблон"
-                                className="inline-flex items-center rounded-md px-1 py-0.5"
-                              >
-                                <Flame className="h-3.5 w-3.5 text-orange-500" fill="#F97316" />
-                              </span>
-                            )}
-                            {isCopied ? (
-                              <span
-                                data-canvas-id={`nonres-card-${item.id}-copied-badge`}
-                                className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold"
-                                style={{
-                                  backgroundColor: THEME.status.success.bg,
-                                  color: THEME.status.success.fg,
-                                }}
-                              >
-                                <Check className="h-3 w-3" />
-                                <span data-canvas-id={`nonres-card-${item.id}-copied-text`}>Скопировано</span>
-                              </span>
-                            ) : item.isNew ? (
-                              <span
-                                data-canvas-id={`nonres-card-${item.id}-new-badge`}
-                                className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide shadow-xs"
-                                style={{
-                                  backgroundColor: '#22C55E',
-                                  color: '#3e4041',
-                                }}
-                              >
-                                НОВЫЙ ШАБЛОН
-                              </span>
-                            ) : null}
-                          </div>
-                        </div>
+                          <span data-canvas-id={`macro-card-${item.id}-expand-text`}>
+                            {isExpanded ? 'Свернуть' : 'Раскрыть'}
+                          </span>
+                        </button>
+                      ) : (
+                        <span data-canvas-id={`macro-card-${item.id}-expand-placeholder`} />
                       )}
 
                       <div
                         data-canvas-id={`macro-card-${item.id}-footer-right`}
                         className="flex shrink-0 items-center gap-1"
                       >
+                        {!item.isNew && !favoriteIds.includes(item.id) && topFrequentTemplateIds.includes(item.id) && (
+                          <span
+                            data-canvas-id={`macro-card-${item.id}-frequent-badge`}
+                            title="Ваш частый шаблон"
+                            className="inline-flex items-center rounded-md px-1 py-0.5"
+                          >
+                            <Flame className="h-3.5 w-3.5 text-orange-500" fill="#F97316" />
+                          </span>
+                        )}
                         {isCopied ? (
                           <span
                             data-canvas-id={`macro-card-${item.id}-copied-badge`}
@@ -2684,16 +2652,11 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                       </div>
                     </div>
                   )}
-                  )}
                 </div>
-             )}
-            </>
               );
             })}
           </div>
         )}
-            
-        <div
           data-canvas-id="bottom-add-bar"
           className="mt-4 flex w-full flex-wrap items-center justify-between gap-2 border-t pt-4"
           style={{
@@ -2993,38 +2956,6 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                                 <Flame className="h-3.5 w-3.5 text-orange-500" fill="#F97316" />
                               </span>
                             )}
-                            {isCopied ? (
-                              <span
-                                data-canvas-id={`nonres-card-${item.id}-copied-badge`}
-                                className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold"
-                                style={{
-                                  backgroundColor: THEME.status.success.bg,
-                                  color: THEME.status.success.fg,
-                                }}
-                              >
-                                <Check className="h-3 w-3" />
-                                <span data-canvas-id={`nonres-card-${item.id}-copied-text`}>Скопировано</span>
-                              </span>
-                            ) : item.isNew ? (
-                              <span
-                                data-canvas-id={`nonres-card-${item.id}-new-badge`}
-                                className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide shadow-xs"
-                                style={{
-                                  backgroundColor: '#22C55E',
-                                  color: '#3e4041',
-                                }}
-                              >
-                                НОВЫЙ ШАБЛОН
-                              </span>
-                            ) : null}
-                          </div>
-                        </div>
-                      )}
-
-                          <div
-                            data-canvas-id={`nonres-card-${item.id}-footer-right`}
-                            className="flex shrink-0 items-center gap-1"
-                          >
                             {isCopied ? (
                               <span
                                 data-canvas-id={`nonres-card-${item.id}-copied-badge`}
