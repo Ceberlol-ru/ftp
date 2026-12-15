@@ -1646,8 +1646,6 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
               </div>
             </div>
           </div>
-
-          <div
                       {showCancelCopyHint && (
             <div
               data-canvas-id="header-copy-hint"
@@ -1672,6 +1670,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
               </button>
             </div>
           )}
+          <div
             data-canvas-id="header-controls"
             className="flex flex-wrap items-center gap-2"
           >
