@@ -3149,3 +3149,981 @@ nonResRowIndex: null,
                   </div>
                 )}
               </div>
+              <div data-canvas-id="add-modal-field-color" className="mb-5">
+                <label
+                  data-canvas-id="add-modal-label-color"
+                  className="mb-1.5 block text-xs font-semibold"
+                  style={{ color: THEME.mutedText }}
+                >
+                  Цвет шаблона
+                </label>
+                <div data-canvas-id="add-modal-color-grid" className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-canvas-id="add-modal-color-none"
+                    onClick={() => setAddColor('')}
+                    className="rounded-lg border px-2 py-1 text-[11px] font-medium transition-all"
+                    style={{
+                      backgroundColor: !addColor ? THEME.lane : THEME.card,
+                      borderColor: !addColor ? THEME.primary : 'rgba(15, 23, 42, 0.15)',
+                      color: THEME.fg,
+                    }}
+                  >
+                    <span data-canvas-id="add-modal-color-none-text">Без цвета</span>
+                  </button>
+                  {TEMPLATE_COLORS.map((c) => {
+                    const selected = addColor === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        data-canvas-id={`add-modal-color-${c.id}`}
+                        onClick={() => setAddColor(c.id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-medium transition-all"
+                        style={{
+                          background: c.bg,
+                          borderColor: selected ? THEME.fg : c.border,
+                          boxShadow: selected ? `0 0 0 1px ${THEME.fg}` : 'none',
+                          color: '#0F172A',
+                        }}
+                      >
+                        <span
+                          data-canvas-id={`add-modal-color-${c.id}-dot`}
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ background: c.dot }}
+                        />
+                        <span data-canvas-id={`add-modal-color-${c.id}-label`}>{c.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div data-canvas-id="add-modal-field-new" className="mb-5">
+                <label
+                  data-canvas-id="add-modal-new-label"
+                  className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors"
+                  style={{
+                    backgroundColor: addIsNew ? 'rgba(34, 197, 94, 0.12)' : (isDark ? '#0F172A' : '#FFFFFF'),
+                    borderColor: addIsNew ? '#22C55E' : (isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(15, 23, 42, 0.15)'),
+                    color: THEME.fg,
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    data-canvas-id="add-modal-new-checkbox"
+                    checked={addIsNew}
+                    onChange={(e) => setAddIsNew(e.target.checked)}
+                    className="h-4 w-4 accent-green-500"
+                  />
+                  <span data-canvas-id="add-modal-new-text">Новый шаблон</span>
+                </label>
+              </div>
+
+              <div data-canvas-id="add-modal-footer" className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  data-canvas-id="add-modal-cancel-btn"
+                  onClick={() => setIsAddOpen(false)}
+                  className="rounded-xl border px-4 py-2 text-xs font-semibold"
+                  style={{ borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)', color: THEME.fg }}
+                >
+                  <span data-canvas-id="add-modal-cancel-text">Отмена</span>
+                </button>
+                <button
+                  type="submit"
+                  data-canvas-id="add-modal-save-btn"
+                  className="rounded-xl px-4 py-2 text-xs font-semibold"
+                  style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}
+                >
+                  <span data-canvas-id="add-modal-save-text">Создать</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+        {editingItem && (
+          <div
+            data-canvas-id="edit-modal-backdrop"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          >
+            <form
+              data-canvas-id="edit-modal-form"
+              onSubmit={handleSaveEdit}
+              className="w-full max-w-xl rounded-2xl border p-5 shadow-xl"
+              style={{ backgroundColor: THEME.card, borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)' }}
+            >
+              <div data-canvas-id="edit-modal-header" className="mb-4 flex items-start justify-between gap-2">
+                <div data-canvas-id="edit-modal-title-group">
+                  <h3 data-canvas-id="edit-modal-title" className="text-base font-bold">
+                    Редактировать шаблон
+                  </h3>
+                  <p
+                    data-canvas-id="edit-modal-permission-note"
+                    className="mt-0.5 text-xs font-medium"
+                    style={{ color: '#EF4444' }}
+                  >
+                    Редактирование и создание доступно только владельцу/редактору
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-canvas-id="edit-modal-close-btn"
+                  onClick={() => setEditingItem(null)}
+                  className="rounded-lg p-1 hover:bg-black/5"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div data-canvas-id="edit-modal-field-title" className="mb-4">
+                <label
+                  data-canvas-id="edit-modal-label-title"
+                  className="mb-1.5 block text-xs font-semibold"
+                  style={{ color: THEME.mutedText }}
+                >
+                  Название шаблона
+                </label>
+                <input
+                  type="text"
+                  data-canvas-id="edit-modal-input-title"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  required
+                  className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+                  style={{
+                    backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(15, 23, 42, 0.15)',
+                    color: THEME.fg,
+                  }}
+                />
+              </div>
+
+              <div data-canvas-id="edit-modal-field-body" className="mb-4">
+                <label
+                  data-canvas-id="edit-modal-label-body"
+                  className="mb-1.5 block text-xs font-semibold"
+                  style={{ color: THEME.mutedText }}
+                >
+                  Текст ответа
+                </label>
+                <textarea
+                  data-canvas-id="edit-modal-input-body"
+                  value={editBody}
+                  onChange={(e) => setEditBody(e.target.value)}
+                  required
+                  rows={6}
+                  className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+                  style={{
+                    backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(15, 23, 42, 0.15)',
+                    color: THEME.fg,
+                  }}
+                />
+              </div>
+
+              <div data-canvas-id="edit-modal-field-tag" className="mb-4">
+                <label
+                  data-canvas-id="edit-modal-label-tag"
+                  className="mb-1.5 block text-xs font-semibold"
+                  style={{ color: THEME.mutedText }}
+                >
+                  Скрытый тег для поиска
+                </label>
+                <input
+                  type="text"
+                  data-canvas-id="edit-modal-input-tag"
+                  value={editTag}
+                  onChange={(e) => setEditTag(e.target.value)}
+                  placeholder="Например: паспорт, блокировка, отказ…"
+                  className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+                  style={{
+                    backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(15, 23, 42, 0.15)',
+                    color: THEME.fg,
+                  }}
+                />
+                {((activeTab === 'nonresidents' || editingItem?.isNonRes) ? availableNonResTags : availableTags).length > 0 && (
+                  <div
+                    data-canvas-id="edit-modal-tag-suggestions"
+                    className="mt-2 flex flex-wrap items-center gap-1.5"
+                  >
+                    {((activeTab === 'nonresidents' || editingItem?.isNonRes) ? availableNonResTags : availableTags).map((t) => {
+                      const currentTags = editTag
+                        .split(',')
+                        .map((item) => item.trim())
+                        .filter(Boolean);
+                      const isSelected = currentTags.includes(t.name);
+                      const slug = encodeURIComponent(t.name);
+                      return (
+                        <button
+                          key={t.name}
+                          type="button"
+                          data-canvas-id={`edit-modal-tag-suggestion-${slug}`}
+                          onClick={() => {
+                            const nextTags = isSelected
+                              ? currentTags.filter((item) => item !== t.name)
+                              : [...currentTags, t.name];
+                            setEditTag(nextTags.join(', '));
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition-colors"
+                          style={{
+                            backgroundColor: isSelected ? THEME.primary : THEME.lane,
+                            borderColor: isSelected ? THEME.primary : 'rgba(15, 23, 42, 0.12)',
+                            color: isSelected ? THEME.primaryFg : THEME.fg,
+                          }}
+                        >
+                          <Tag className="h-3 w-3" />
+                          <span data-canvas-id={`edit-modal-tag-suggestion-${slug}-label`}>
+                            {renderTagWithFlag(t.name)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {(() => {
+                  const editTagsList = editTag
+                    .split(',')
+                    .map((item) => item.trim())
+                    .filter(Boolean);
+                  if (editTagsList.length === 0) return null;
+                  const targetTag = editTagsList[editTagsList.length - 1];
+                  const activeTagColorId = tagColorsMap[targetTag] || '';
+                  return (
+                    <div
+                      data-canvas-id="edit-modal-tag-color-panel"
+                      className="mt-2.5 flex flex-wrap items-center gap-1.5 rounded-xl border px-2.5 py-2"
+                      style={{
+                        backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(15, 23, 42, 0.02)',
+                        borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.1)',
+                      }}
+                    >
+                      <span
+                        data-canvas-id="edit-modal-tag-color-label"
+                        className="mr-1 text-[11px] font-semibold"
+                        style={{ color: THEME.mutedText }}
+                      >
+                        Цвет тега «{targetTag}»:
+                      </span>
+                      <button
+                        type="button"
+                        data-canvas-id="edit-modal-tag-color-default"
+                        onClick={() => handleSaveTagColor(targetTag, '')}
+                        className="rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors"
+                        style={{
+                          backgroundColor: !activeTagColorId ? THEME.primary : THEME.card,
+                          borderColor: !activeTagColorId
+                            ? THEME.primary
+                            : isDark
+                              ? 'rgba(255, 255, 255, 0.16)'
+                              : 'rgba(15, 23, 42, 0.15)',
+                          color: !activeTagColorId ? THEME.primaryFg : THEME.fg,
+                        }}
+                      >
+                        <span data-canvas-id="edit-modal-tag-color-default-text">Стандартный</span>
+                      </button>
+                      {TEMPLATE_COLORS.map((c) => {
+                        const isSelected = activeTagColorId === c.id;
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            data-canvas-id={`edit-modal-tag-color-${c.id}`}
+                            title={c.label}
+                            onClick={() => handleSaveTagColor(targetTag, c.id)}
+                            className="h-5 w-5 rounded-full border transition-transform hover:scale-110"
+                            style={{
+                              background: c.dot,
+                              borderColor: isSelected ? (isDark ? '#FFFFFF' : '#0F172A') : 'rgba(15, 23, 42, 0.2)',
+                              boxShadow: isSelected ? `0 0 0 2px ${THEME.card}, 0 0 0 3.5px ${isDark ? '#FFFFFF' : '#0F172A'}` : 'none',
+                            }}
+                          />
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
+              </div>
+              <div data-canvas-id="edit-modal-field-color" className="mb-5">
+                <label
+                  data-canvas-id="edit-modal-label-color"
+                  className="mb-1.5 block text-xs font-semibold"
+                  style={{ color: THEME.mutedText }}
+                >
+                  Цвет шаблона
+                </label>
+                <div data-canvas-id="edit-modal-color-grid" className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-canvas-id="edit-modal-color-none"
+                    onClick={() => setEditColor('')}
+                    className="rounded-lg border px-2 py-1 text-[11px] font-medium transition-all"
+                    style={{
+                      backgroundColor: !editColor ? THEME.lane : THEME.card,
+                      borderColor: !editColor ? THEME.primary : 'rgba(15, 23, 42, 0.15)',
+                      color: THEME.fg,
+                    }}
+                  >
+                    <span data-canvas-id="edit-modal-color-none-text">Без цвета</span>
+                  </button>
+                  {TEMPLATE_COLORS.map((c) => {
+                    const selected = editColor === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        data-canvas-id={`edit-modal-color-${c.id}`}
+                        onClick={() => setEditColor(c.id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-medium transition-all"
+                        style={{
+                          background: c.bg,
+                          borderColor: selected ? THEME.fg : c.border,
+                          boxShadow: selected ? `0 0 0 1px ${THEME.fg}` : 'none',
+                          color: '#0F172A',
+                        }}
+                      >
+                        <span
+                          data-canvas-id={`edit-modal-color-${c.id}-dot`}
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ background: c.dot }}
+                        />
+                        <span data-canvas-id={`edit-modal-color-${c.id}-label`}>{c.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div data-canvas-id="edit-modal-field-new" className="mb-5">
+                <label
+                  data-canvas-id="edit-modal-new-label"
+                  className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors"
+                  style={{
+                    backgroundColor: editIsNew ? 'rgba(34, 197, 94, 0.12)' : (isDark ? '#0F172A' : '#FFFFFF'),
+                    borderColor: editIsNew ? '#22C55E' : (isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(15, 23, 42, 0.15)'),
+                    color: THEME.fg,
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    data-canvas-id="edit-modal-new-checkbox"
+                    checked={editIsNew}
+                    onChange={(e) => setEditIsNew(e.target.checked)}
+                    className="h-4 w-4 accent-green-500"
+                  />
+                  <span data-canvas-id="edit-modal-new-text">Новый шаблон</span>
+                </label>
+              </div>
+
+              <div data-canvas-id="edit-modal-footer" className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  data-canvas-id="edit-modal-delete-btn"
+                  onClick={() => setDeletingItem(editingItem)}
+                  className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors"
+                  style={{
+                    backgroundColor: THEME.status.danger.bg,
+                    color: THEME.status.danger.fg,
+                  }}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span data-canvas-id="edit-modal-delete-text">Удалить</span>
+                </button>
+
+                <div data-canvas-id="edit-modal-footer-actions" className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-canvas-id="edit-modal-cancel-btn"
+                    onClick={() => setEditingItem(null)}
+                    className="rounded-xl border px-4 py-2 text-xs font-semibold"
+                    style={{ borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)', color: THEME.fg }}
+                  >
+                    <span data-canvas-id="edit-modal-cancel-text">Отмена</span>
+                  </button>
+                  <button
+                    type="submit"
+                    data-canvas-id="edit-modal-save-btn"
+                    className="rounded-xl px-4 py-2 text-xs font-semibold"
+                    style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}
+                  >
+                    <span data-canvas-id="edit-modal-save-text">Сохранить</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        )}
+        {deletingItem && (
+          <div
+            data-canvas-id="delete-modal-backdrop"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          >
+            <div
+              data-canvas-id="delete-modal"
+              className="w-full max-w-md rounded-2xl border p-5 shadow-xl"
+              style={{ backgroundColor: THEME.card, borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)' }}
+            >
+              <div data-canvas-id="delete-modal-header" className="mb-2 flex items-center justify-between">
+                <h3 data-canvas-id="delete-modal-title" className="text-base font-bold">
+                  Удалить шаблон?
+                </h3>
+                <button
+                  type="button"
+                  data-canvas-id="delete-modal-close-btn"
+                  onClick={() => setDeletingItem(null)}
+                  className="rounded-lg p-1 hover:bg-black/5"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <p
+                data-canvas-id="delete-modal-desc"
+                className="mb-5 text-sm"
+                style={{ color: THEME.mutedText }}
+              >
+                Шаблон «{deletingItem.title}» будет удалён из таблицы.
+              </p>
+              <div data-canvas-id="delete-modal-footer" className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  data-canvas-id="delete-modal-cancel-btn"
+                  onClick={() => setDeletingItem(null)}
+                  className="rounded-xl border px-4 py-2 text-xs font-semibold"
+                  style={{ borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)', color: THEME.fg }}
+                >
+                  <span data-canvas-id="delete-modal-cancel-text">Отмена</span>
+                </button>
+                <button
+                  type="button"
+                  data-canvas-id="delete-modal-confirm-btn"
+                  onClick={handleConfirmDelete}
+                  className="rounded-xl px-4 py-2 text-xs font-semibold"
+                  style={{
+                    backgroundColor: THEME.status.danger.fg,
+                    color: '#FFFFFF',
+                  }}
+                >
+                  <span data-canvas-id="delete-modal-confirm-text">Удалить</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {isCancelAddOpen && (
+          <div
+            data-canvas-id="cancel-add-modal-backdrop"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          >
+            <form
+              data-canvas-id="cancel-add-modal-form"
+              onSubmit={handleCreateCancelReason}
+              className="w-full max-w-lg rounded-2xl border p-5 shadow-xl"
+              style={{ backgroundColor: THEME.card, borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)' }}
+            >
+              <div data-canvas-id="cancel-add-modal-header" className="mb-4 flex items-start justify-between gap-2">
+                <div data-canvas-id="cancel-add-modal-title-group">
+                  <h3 data-canvas-id="cancel-add-modal-title" className="text-base font-bold">
+                    Добавить расшифровку отмены
+                  </h3>
+                  <p
+                    data-canvas-id="cancel-add-modal-permission-note"
+                    className="mt-0.5 text-xs font-medium"
+                    style={{ color: '#EF4444' }}
+                  >
+                    Редактирование и создание доступно только владельцу/редактору
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-canvas-id="cancel-add-modal-close-btn"
+                  onClick={() => setIsCancelAddOpen(false)}
+                  className="rounded-lg p-1 hover:bg-black/5"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div data-canvas-id="cancel-add-modal-field-category" className="mb-4">
+                <label
+                  data-canvas-id="cancel-add-modal-label-category"
+                  className="mb-1.5 block text-xs font-semibold"
+                  style={{ color: THEME.mutedText }}
+                >
+                  Колонка
+                </label>
+                <div data-canvas-id="cancel-add-modal-category-group" className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    data-canvas-id="cancel-add-modal-cat-passport"
+                    onClick={() => setCancelAddCategory('passport')}
+                    className="rounded-xl border px-3 py-2 text-xs font-semibold transition-colors"
+                    style={{
+                      backgroundColor: cancelAddCategory === 'passport' ? THEME.primary : THEME.lane,
+                      borderColor: cancelAddCategory === 'passport' ? THEME.primary : isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)',
+                      color: cancelAddCategory === 'passport' ? THEME.primaryFg : THEME.fg,
+                    }}
+                  >
+                    <span data-canvas-id="cancel-add-modal-cat-passport-text">Паспортные данные</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-canvas-id="cancel-add-modal-cat-additional"
+                    onClick={() => setCancelAddCategory('additional')}
+                    className="rounded-xl border px-3 py-2 text-xs font-semibold transition-colors"
+                    style={{
+                      backgroundColor: cancelAddCategory === 'additional' ? THEME.primary : THEME.lane,
+                      borderColor: cancelAddCategory === 'additional' ? THEME.primary : isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)',
+                      color: cancelAddCategory === 'additional' ? THEME.primaryFg : THEME.fg,
+                    }}
+                  >
+                    <span data-canvas-id="cancel-add-modal-cat-additional-text">Дополнительный документ</span>
+                  </button>
+                </div>
+              </div>
+
+              <div data-canvas-id="cancel-add-modal-field-text" className="mb-5">
+                <label
+                  data-canvas-id="cancel-add-modal-label-text"
+                  className="mb-1.5 block text-xs font-semibold"
+                  style={{ color: THEME.mutedText }}
+                >
+                  Текст расшифровки
+                </label>
+                <textarea
+                  data-canvas-id="cancel-add-modal-input-text"
+                  value={cancelAddText}
+                  onChange={(e) => setCancelAddText(e.target.value)}
+                  required
+                  rows={4}
+                  placeholder="Например: Андерр. Отмена. (Нет селфи)"
+                  className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+                  style={{
+                    backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(15, 23, 42, 0.15)',
+                    color: THEME.fg,
+                  }}
+                />
+              </div>
+
+              <div data-canvas-id="cancel-add-modal-field-tag" className="mb-5">
+                <label
+                  data-canvas-id="cancel-add-modal-label-tag"
+                  className="mb-1.5 block text-xs font-semibold"
+                  style={{ color: THEME.mutedText }}
+                >
+                  Скрытый тег для поиска
+                </label>
+                <input
+                  type="text"
+                  data-canvas-id="cancel-add-modal-input-tag"
+                  value={cancelAddTag}
+                  onChange={(e) => setCancelAddTag(e.target.value)}
+                  placeholder="Например: паспорт, МК, ВНЖ…"
+                  className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+                  style={{
+                    backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(15, 23, 42, 0.15)',
+                    color: THEME.fg,
+                  }}
+                />
+                {availableCancelTags.length > 0 && (
+                  <div
+                    data-canvas-id="cancel-add-modal-tag-suggestions"
+                    className="mt-2 flex flex-wrap items-center gap-1.5"
+                  >
+                    {availableCancelTags.map((t) => {
+                      const currentTags = cancelAddTag
+                        .split(',')
+                        .map((item) => item.trim())
+                        .filter(Boolean);
+                      const isSelected = currentTags.includes(t.name);
+                      const slug = encodeURIComponent(t.name);
+                      return (
+                        <button
+                          key={t.name}
+                          type="button"
+                          data-canvas-id={`cancel-add-modal-tag-suggestion-${slug}`}
+                          onClick={() => {
+                            const nextTags = isSelected
+                              ? currentTags.filter((item) => item !== t.name)
+                              : [...currentTags, t.name];
+                            setCancelAddTag(nextTags.join(', '));
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition-colors"
+                          style={{
+                            backgroundColor: isSelected ? THEME.primary : THEME.lane,
+                            borderColor: isSelected ? THEME.primary : 'rgba(15, 23, 42, 0.12)',
+                            color: isSelected ? THEME.primaryFg : THEME.fg,
+                          }}
+                        >
+                          <Tag className="h-3 w-3" />
+                          <span data-canvas-id={`cancel-add-modal-tag-suggestion-${slug}-label`}>
+                            {t.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div data-canvas-id="cancel-add-modal-footer" className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  data-canvas-id="cancel-add-modal-cancel-btn"
+                  onClick={() => setIsCancelAddOpen(false)}
+                  className="rounded-xl border px-4 py-2 text-xs font-semibold"
+                  style={{ borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)', color: THEME.fg }}
+                >
+                  <span data-canvas-id="cancel-add-modal-cancel-text">Отмена</span>
+                </button>
+                <button
+                  type="submit"
+                  data-canvas-id="cancel-add-modal-save-btn"
+                  className="rounded-xl px-4 py-2 text-xs font-semibold"
+                  style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}
+                >
+                  <span data-canvas-id="cancel-add-modal-save-text">Добавить</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+        {editingCancelItem && (
+          <div
+            data-canvas-id="cancel-edit-modal-backdrop"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          >
+            <form
+              data-canvas-id="cancel-edit-modal-form"
+              onSubmit={handleSaveCancelEdit}
+              className="w-full max-w-lg rounded-2xl border p-5 shadow-xl"
+              style={{ backgroundColor: THEME.card, borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)' }}
+            >
+              <div data-canvas-id="cancel-edit-modal-header" className="mb-4 flex items-start justify-between gap-2">
+                <div data-canvas-id="cancel-edit-modal-title-group">
+                  <h3 data-canvas-id="cancel-edit-modal-title" className="text-base font-bold">
+                    Редактировать расшифровку
+                  </h3>
+                  <p
+                    data-canvas-id="cancel-edit-modal-permission-note"
+                    className="mt-0.5 text-xs font-medium"
+                    style={{ color: '#EF4444' }}
+                  >
+                    Редактирование и создание доступно только владельцу/редактору
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-canvas-id="cancel-edit-modal-close-btn"
+                  onClick={() => setEditingCancelItem(null)}
+                  className="rounded-lg p-1 hover:bg-black/5"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div data-canvas-id="cancel-edit-modal-field-category" className="mb-4">
+                <label
+                  data-canvas-id="cancel-edit-modal-label-category"
+                  className="mb-1.5 block text-xs font-semibold"
+                  style={{ color: THEME.mutedText }}
+                >
+                  В какой колонке оставить?
+                </label>
+                <div data-canvas-id="cancel-edit-modal-category-group" className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    data-canvas-id="cancel-edit-modal-cat-passport"
+                    onClick={() => setCancelEditCategory('passport')}
+                    className="rounded-xl border px-3 py-2 text-xs font-semibold transition-colors"
+                    style={{
+                      backgroundColor: cancelEditCategory === 'passport' ? THEME.primary : THEME.lane,
+                      borderColor: cancelEditCategory === 'passport' ? THEME.primary : isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)',
+                      color: cancelEditCategory === 'passport' ? THEME.primaryFg : THEME.fg,
+                    }}
+                  >
+                    <span data-canvas-id="cancel-edit-modal-cat-passport-text">Паспортные данные</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-canvas-id="cancel-edit-modal-cat-additional"
+                    onClick={() => setCancelEditCategory('additional')}
+                    className="rounded-xl border px-3 py-2 text-xs font-semibold transition-colors"
+                    style={{
+                      backgroundColor: cancelEditCategory === 'additional' ? THEME.primary : THEME.lane,
+                      borderColor: cancelEditCategory === 'additional' ? THEME.primary : isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)',
+                      color: cancelEditCategory === 'additional' ? THEME.primaryFg : THEME.fg,
+                    }}
+                  >
+                    <span data-canvas-id="cancel-edit-modal-cat-additional-text">Дополнительный документ</span>
+                  </button>
+                </div>
+              </div>
+
+              <div data-canvas-id="cancel-edit-modal-field-text" className="mb-5">
+                <label
+                  data-canvas-id="cancel-edit-modal-label-text"
+                  className="mb-1.5 block text-xs font-semibold"
+                  style={{ color: THEME.mutedText }}
+                >
+                  Текст расшифровки
+                </label>
+                <textarea
+                  data-canvas-id="cancel-edit-modal-input-text"
+                  value={cancelEditText}
+                  onChange={(e) => setCancelEditText(e.target.value)}
+                  required
+                  rows={4}
+                  className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+                  style={{
+                    backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(15, 23, 42, 0.15)',
+                    color: THEME.fg,
+                  }}
+                />
+              </div>
+
+              <div data-canvas-id="cancel-edit-modal-field-tag" className="mb-5">
+                <label
+                  data-canvas-id="cancel-edit-modal-label-tag"
+                  className="mb-1.5 block text-xs font-semibold"
+                  style={{ color: THEME.mutedText }}
+                >
+                  Скрытый тег для поиска
+                </label>
+                <input
+                  type="text"
+                  data-canvas-id="cancel-edit-modal-input-tag"
+                  value={cancelEditTag}
+                  onChange={(e) => setCancelEditTag(e.target.value)}
+                  placeholder="Например: паспорт, МК, ВНЖ…"
+                  className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+                  style={{
+                    backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(15, 23, 42, 0.15)',
+                    color: THEME.fg,
+                  }}
+                />
+                {availableCancelTags.length > 0 && (
+                  <div
+                    data-canvas-id="cancel-edit-modal-tag-suggestions"
+                    className="mt-2 flex flex-wrap items-center gap-1.5"
+                  >
+                    {availableCancelTags.map((t) => {
+                      const currentTags = cancelEditTag
+                        .split(',')
+                        .map((item) => item.trim())
+                        .filter(Boolean);
+                      const isSelected = currentTags.includes(t.name);
+                      const slug = encodeURIComponent(t.name);
+                      return (
+                        <button
+                          key={t.name}
+                          type="button"
+                          data-canvas-id={`cancel-edit-modal-tag-suggestion-${slug}`}
+                          onClick={() => {
+                            const nextTags = isSelected
+                              ? currentTags.filter((item) => item !== t.name)
+                              : [...currentTags, t.name];
+                            setCancelEditTag(nextTags.join(', '));
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition-colors"
+                          style={{
+                            backgroundColor: isSelected ? THEME.primary : THEME.lane,
+                            borderColor: isSelected ? THEME.primary : 'rgba(15, 23, 42, 0.12)',
+                            color: isSelected ? THEME.primaryFg : THEME.fg,
+                          }}
+                        >
+                          <Tag className="h-3 w-3" />
+                          <span data-canvas-id={`cancel-edit-modal-tag-suggestion-${slug}-label`}>
+                            {t.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div data-canvas-id="cancel-edit-modal-footer" className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  data-canvas-id="cancel-edit-modal-delete-btn"
+                  onClick={() => setDeletingCancelItem(editingCancelItem)}
+                  className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors"
+                  style={{
+                    backgroundColor: THEME.status.danger.bg,
+                    color: THEME.status.danger.fg,
+                  }}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span data-canvas-id="cancel-edit-modal-delete-text">Удалить</span>
+                </button>
+
+                <div data-canvas-id="cancel-edit-modal-footer-actions" className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-canvas-id="cancel-edit-modal-cancel-btn"
+                    onClick={() => setEditingCancelItem(null)}
+                    className="rounded-xl border px-4 py-2 text-xs font-semibold"
+                    style={{ borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)', color: THEME.fg }}
+                  >
+                    <span data-canvas-id="cancel-edit-modal-cancel-text">Отмена</span>
+                  </button>
+                  <button
+                    type="submit"
+                    data-canvas-id="cancel-edit-modal-save-btn"
+                    className="rounded-xl px-4 py-2 text-xs font-semibold"
+                    style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}
+                  >
+                    <span data-canvas-id="cancel-edit-modal-save-text">Сохранить</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        )}
+        {deletingCancelItem && (
+          <div
+            data-canvas-id="cancel-delete-modal-backdrop"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          >
+            <div
+              data-canvas-id="cancel-delete-modal"
+              className="w-full max-w-md rounded-2xl border p-5 shadow-xl"
+              style={{ backgroundColor: THEME.card, borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)' }}
+            >
+              <div data-canvas-id="cancel-delete-modal-header" className="mb-2 flex items-center justify-between">
+                <h3 data-canvas-id="cancel-delete-modal-title" className="text-base font-bold">
+                  Удалить расшифровку?
+                </h3>
+                <button
+                  type="button"
+                  data-canvas-id="cancel-delete-modal-close-btn"
+                  onClick={() => setDeletingCancelItem(null)}
+                  className="rounded-lg p-1 hover:bg-black/5"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <p
+                data-canvas-id="cancel-delete-modal-desc"
+                className="mb-5 text-sm"
+                style={{ color: THEME.mutedText }}
+              >
+                Строка «{deletingCancelItem.text}» будет удалена из списка.
+              </p>
+              <div data-canvas-id="cancel-delete-modal-footer" className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  data-canvas-id="cancel-delete-modal-cancel-btn"
+                  onClick={() => setDeletingCancelItem(null)}
+                  className="rounded-xl border px-4 py-2 text-xs font-semibold"
+                  style={{ borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)', color: THEME.fg }}
+                >
+                  <span data-canvas-id="cancel-delete-modal-cancel-text">Отмена</span>
+                </button>
+                <button
+                  type="button"
+                  data-canvas-id="cancel-delete-modal-confirm-btn"
+                  onClick={handleConfirmCancelDelete}
+                  className="rounded-xl px-4 py-2 text-xs font-semibold"
+                  style={{
+                    backgroundColor: THEME.status.danger.fg,
+                    color: '#FFFFFF',
+                  }}
+                >
+                  <span data-canvas-id="cancel-delete-modal-confirm-text">Удалить</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {isHeaderInfoEditOpen && (
+          <div
+            data-canvas-id="header-info-modal-backdrop"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          >
+            <form
+              data-canvas-id="header-info-modal-form"
+              onSubmit={handleSaveHeaderInfo}
+              className="w-full max-w-lg rounded-2xl border p-5 shadow-xl"
+              style={{
+                backgroundColor: THEME.card,
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)',
+              }}
+            >
+              <div data-canvas-id="header-info-modal-header" className="mb-4 flex items-start justify-between gap-2">
+                <div data-canvas-id="header-info-modal-title-group">
+                  <h3 data-canvas-id="header-info-modal-title" className="text-base font-bold">
+                    Редактировать памятку
+                  </h3>
+                  <p
+                    data-canvas-id="header-info-modal-permission-note"
+                    className="mt-0.5 text-xs font-medium"
+                    style={{ color: '#EF4444' }}
+                  >
+                    Редактирование доступно только владельцу/редактору
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-canvas-id="header-info-modal-close-btn"
+                  onClick={() => setIsHeaderInfoEditOpen(false)}
+                  className="rounded-lg p-1 hover:bg-black/5"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div data-canvas-id="header-info-modal-field" className="mb-5">
+                <label
+                  data-canvas-id="header-info-modal-label"
+                  className="mb-1.5 block text-xs font-semibold"
+                  style={{ color: THEME.mutedText }}
+                >
+                  Текст памятки или регламента
+                </label>
+                <textarea
+                  data-canvas-id="header-info-modal-textarea"
+                  value={headerInfoDraft}
+                  onChange={(e) => setHeaderInfoDraft(e.target.value)}
+                  rows={5}
+                  placeholder="Введите текст памятки для сотрудников…"
+                  className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+                  style={{
+                    backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(15, 23, 42, 0.15)',
+                    color: THEME.fg,
+                  }}
+                />
+              </div>
+
+              <div data-canvas-id="header-info-modal-footer" className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  data-canvas-id="header-info-modal-cancel-btn"
+                  onClick={() => setIsHeaderInfoEditOpen(false)}
+                  className="rounded-xl border px-4 py-2 text-xs font-semibold"
+                  style={{
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)',
+                    color: THEME.fg,
+                  }}
+                >
+                  <span data-canvas-id="header-info-modal-cancel-text">Отмена</span>
+                </button>
+                <button
+                  type="submit"
+                  data-canvas-id="header-info-modal-save-btn"
+                  className="rounded-xl px-4 py-2 text-xs font-semibold"
+                  style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}
+                >
+                  <span data-canvas-id="header-info-modal-save-text">Сохранить</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
