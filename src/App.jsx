@@ -885,80 +885,6 @@ nonResRowIndex: null,
       }, 50);
     }
   };
-
-  const availableNonResTags = useMemo(() => {
-    const counts = new Map();
-    nonResItems.forEach((item) => {
-      if (!item.tag) return;
-      const tags = item.tag.split(',').map((t) => t.trim()).filter(Boolean);
-      tags.forEach((t) => {
-        counts.set(t, (counts.get(t) || 0) + 1);
-      });
-    });
-    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
-  }, [nonResItems]);
-
-  const filteredNonResItems = useMemo(() => {
-    const q = nonResSearchQuery.trim().toLowerCase();
-    const matched = nonResItems.filter((item) => {
-      if (selectedNonResTag !== 'ALL') {
-        const itemTags = item.tag ? item.tag.split(',').map((t) => t.trim()).filter(Boolean) : [];
-        if (!itemTags.includes(selectedNonResTag)) return false;
-      }
-      if (!q) return true;
-      return (
-        item.title.toLowerCase().includes(q) ||
-        item.body.toLowerCase().includes(q) ||
-        (item.tag && item.tag.toLowerCase().includes(q))
-      );
-    });
-    return matched.sort((a, b) => {
-      if (a.isNew && b.isNew) {
-        return (b.newCreatedAt || 0) - (a.newCreatedAt || 0);
-      }
-      if (a.isNew) return -1;
-      if (b.isNew) return 1;
-      return 0;
-    });
-  }, [nonResItems, nonResSearchQuery, selectedNonResTag]);
-
-  const toggleExpand = (id) => {
-    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const handleCopy = (item) => {
-    const textToCopy = item.body;
-    let copied = false;
-    try {
-      const textarea = document.createElement('textarea');
-      textarea.value = textToCopy;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.left = '-9999px';
-      document.body.appendChild(textarea);
-      textarea.select();
-      copied = document.execCommand('copy');
-      document.body.removeChild(textarea);
-    } catch {
-      copied = false;
-    }
-
-    if (copied) {
-      setCopiedId(item.id);
-      setTimeout(() => {
-        setCopiedId((prev) => (prev === item.id ? null : prev));
-      }, 1500);
-    } else {
-      setCopyFallbackText(textToCopy);
-      setTimeout(() => {
-        if (fallbackRef.current) {
-          fallbackRef.current.focus();
-          fallbackRef.current.select();
-        }
-      }, 50);
-    }
-  };
-
   const openEdit = (item) => {
     setEditingItem(item);
     setEditTitle(item.title);
@@ -2327,8 +2253,6 @@ nonResRowIndex: null,
                                 e.stopPropagation();
                                 openEdit(item);
                               }}
-                                                     </>
-
                               title="Редактировать шаблон"
                               className="rounded-lg p-1.5 opacity-0 transition-opacity hover:bg-black/5 group-hover:opacity-70 hover:!opacity-100 focus:opacity-100"
                               style={{ color: cardBodyColor }}
@@ -2337,6 +2261,7 @@ nonResRowIndex: null,
                             </button>
                           )
                         )}
+                       </>
                       </div>
                     </div>
 
@@ -2661,8 +2586,6 @@ nonResRowIndex: null,
                                     e.stopPropagation();
                                     openEdit(item);
                                   }}
-                                                         </>
-
                                   title="Редактировать шаблон"
                                   className="rounded-lg p-1.5 opacity-0 transition-opacity hover:bg-black/5 group-hover:opacity-70 hover:!opacity-100 focus:opacity-100"
                                   style={{ color: cardBodyColor }}
@@ -2671,6 +2594,7 @@ nonResRowIndex: null,
                                 </button>
                               )
                             )}
+                             </>
                           </div>
                         </div>
 
