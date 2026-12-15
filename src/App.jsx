@@ -2686,6 +2686,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                   )}
                   )}
                 </div>
+             )}
+              </div>
               );
             })}
           </div>
