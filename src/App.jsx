@@ -1359,20 +1359,17 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     }
   };
 
-  const [gridCols, setGridCols] = useState(() => {
-    try {
-      const saved = Number(localStorage.getItem('ftp_grid_cols'));
-      if ([6, 7, 8].includes(saved)) return saved;
-    } catch {}
-    return 7;
-  });
+  const gridCols = [6, 7, 8].includes(metaMap.__gridCols) ? metaMap.__gridCols : 6;
 
   const handleChangeGridCols = (cols) => {
-    if (![6, 7, 8].includes(cols)) return;
-    setGridCols(cols);
-    try {
-      localStorage.setItem('ftp_grid_cols', String(cols));
-    } catch {}
+    if (!sheetRange) return;
+    const nextMetaMap = { ...metaMap, __gridCols: cols };
+    const serializedMeta = META_PREFIX + JSON.stringify(nextMetaMap);
+    if (metaRowIndex !== null && updateItem) {
+      updateItem(sheetRange.index_, metaRowIndex, [serializedMeta]);
+    } else if (insertItem) {
+      insertItem(sheetRange.index_, undefined, [serializedMeta]);
+    }
   };
 
   const handleToggleBulkSelect = (id) => {
@@ -1729,44 +1726,42 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                   <Check className="h-3.5 w-3.5" />
                   <span data-canvas-id="admin-bulk-mode-text">Массово</span>
                 </button>
-                
+                <div
+                  data-canvas-id="admin-grid-cols-switcher"
+                  className="inline-flex items-center gap-1 rounded-xl border p-1"
+                  style={{
+                    backgroundColor: THEME.lane,
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)',
+                  }}
+                >
+                  <span
+                    data-canvas-id="admin-grid-cols-label"
+                    className="px-1.5 text-xs font-semibold"
+                    style={{ color: THEME.mutedText }}
+                  >
+                    Сетка:
+                  </span>
+                  {[6, 7, 8].map((cols) => {
+                    const isActive = gridCols === cols;
+                    return (
+                      <button
+                        key={cols}
+                        type="button"
+                        data-canvas-id={`admin-grid-cols-btn-${cols}`}
+                        onClick={() => handleChangeGridCols(cols)}
+                        className="rounded-lg px-2 py-1 text-xs font-bold transition-colors"
+                        style={{
+                          backgroundColor: isActive ? THEME.primary : 'transparent',
+                          color: isActive ? THEME.primaryFg : THEME.fg,
+                        }}
+                      >
+                        <span data-canvas-id={`admin-grid-cols-btn-${cols}-text`}>{cols}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </>
             )}
-            <div
-              data-canvas-id="grid-cols-switcher"
-              className="inline-flex h-[42px] items-center gap-1 rounded-xl border p-1"
-              style={{
-                backgroundColor: THEME.lane,
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)',
-              }}
-            >
-              <span
-                data-canvas-id="grid-cols-label"
-                className="px-1.5 text-xs font-semibold"
-                style={{ color: THEME.mutedText }}
-              >
-                Сетка:
-              </span>
-              {[6, 7, 8].map((cols) => {
-                const isActive = gridCols === cols;
-                return (
-                  <button
-                    key={cols}
-                    type="button"
-                    data-canvas-id={`grid-cols-btn-${cols}`}
-                    onClick={() => handleChangeGridCols(cols)}
-                    className="inline-flex h-full items-center justify-center rounded-lg px-2.5 text-xs font-bold transition-colors"
-                    style={{
-                      backgroundColor: isActive ? THEME.primary : 'transparent',
-                      color: isActive ? THEME.primaryFg : THEME.fg,
-                    }}
-                  >
-                    <span data-canvas-id={`grid-cols-btn-${cols}-text`}>{cols}</span>
-                  </button>
-                );
-              })}
-            </div>
-
             <div
               data-canvas-id="theme-switcher"
               className="inline-flex h-[42px] items-center rounded-xl border p-1"
@@ -2588,7 +2583,7 @@ className={`${gridCols >= 7 ? 'text-[13.5px] min-[2000px]:text-[15.5px]' : 'text
                       <p
                         data-canvas-id={`macro-card-${item.id}-body`}
                        className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug ${
-  needsCollapse && !isExpanded ? 'line-clamp-2 min-[2000px]:line-clamp-3 min-[2000px]:line-clamp-3' : ''
+  needsCollapse && !isExpanded ? 'line-clamp-2 min-[2000px]:line-clamp-3' : ''
 }`}
                         style={{ color: cardBodyColor }}
                       >
@@ -2925,7 +2920,7 @@ className={`${gridCols >= 7 ? 'text-[13.5px] min-[2000px]:text-[15.5px]' : 'text
                           <p
                             data-canvas-id={`nonres-card-${item.id}-body`}
                           className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug ${
-  needsCollapse && !isExpanded ? 'line-clamp-2 min-[2000px]:line-clamp-3 min-[2000px]:line-clamp-3' : ''
+  needsCollapse && !isExpanded ? 'line-clamp-2 min-[2000px]:line-clamp-3' : ''
 }`}
                             style={{ color: cardBodyColor }}
                           >
