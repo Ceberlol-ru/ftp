@@ -536,11 +536,18 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     }
   });
 
-  const [showOnboarding, setShowOnboarding] = useState(() => { try { const t = Number(localStorage.getItem("ftp_onboarding_seen_v1")); if (t && Date.now() - t < 30 * 24 * 60 * 60 * 1000) return false; } catch {} return true; });
+  const [showOnboarding, setShowOnboarding] = useState(() => { try { const t = Number(localStorage.getItem("ftp_onboarding_seen_v1")); if (t && Date.now() - t < 604800000) return false; } catch {} return true; });
   const [onboardingFading, setOnboardingFading] = useState(true);
   const [onboardingPaused, setOnboardingPaused] = useState(false);
-  const dismissOnboarding = () => { setOnboardingFading(true); try { localStorage.setItem("ftp_onboarding_seen_v1", String(Date.now())); } catch {} setTimeout(() => setShowOnboarding(false), 500); };
-  useEffect(() => { if (!showOnboarding) return; const e = setTimeout(() => setOnboardingFading(false), 150); if (onboardingPaused) return () => clearTimeout(e); const f = setTimeout(() => { setOnboardingFading(true); try { localStorage.setItem("ftp_onboarding_seen_v1", String(Date.now())); } catch {} }, 15000); const h = setTimeout(() => setShowOnboarding(false), 15500); return () => { clearTimeout(e); clearTimeout(f); clearTimeout(h); }; }, [showOnboarding, onboardingPaused]);
+  const [onboardingSecondsLeft, setOnboardingSecondsLeft] = useState(15);
+  const [highlightInfoIcon, setHighlightInfoIcon] = useState(false);
+  const [isEditingOnboarding, setIsEditingOnboarding] = useState(false);
+  const [onboardingTextsDraft, setOnboardingTextsDraft] = useState({});
+  const DEFAULT_ONBOARDING_TEXTS = { copy: "нажмите на любую карточку — готовый текст сразу скопируется.", theme: "переключатель ☀️ / 🌙 меняет светлую и тёмную тему.", grid: "переключатель 6 | 7 | 8 меняет число ячеек по горизонтали.", compact: "скрывает текст ответов, оставляя только заголовки.", fav: "звёздочка закрепляет шаблоны вверху (количество не ограничено).", freq: "до 7 самых частых шаблонов поднимаются вверх (сброс кнопкой 🔥).", tags: "переключайтесь между разделами и фильтруйте ответы по тегам." };
+  const openOnboardingManual = () => { setOnboardingSecondsLeft(15); setOnboardingPaused(false); setIsEditingOnboarding(false); setOnboardingFading(true); setShowOnboarding(true); };
+  const dismissOnboarding = () => { setOnboardingFading(true); setIsEditingOnboarding(false); try { localStorage.setItem("ftp_onboarding_seen_v1", String(Date.now())); } catch {} setTimeout(() => { setShowOnboarding(false); setHighlightInfoIcon(true); setTimeout(() => setHighlightInfoIcon(false), 2600); }, 450); };
+  useEffect(() => { if (!showOnboarding) return; const e = setTimeout(() => setOnboardingFading(false), 60); if (onboardingPaused || isEditingOnboarding) return () => clearTimeout(e); const iv = setInterval(() => { setOnboardingSecondsLeft((p) => { if (p <= 1) { clearInterval(iv); dismissOnboarding(); return 0; } return p - 1; }); }, 1000); return () => { clearTimeout(e); clearInterval(iv); }; }, [showOnboarding, onboardingPaused, isEditingOnboarding]);
+  const handleSaveOnboardingTexts = (e) => { e.preventDefault(); if (!sheetRange) return; const payload = INFO_PREFIX + JSON.stringify(onboardingTextsDraft); if (headerInfoRowIndex !== null && updateItem) updateItem(sheetRange.index_, headerInfoRowIndex, [payload]); else if (insertItem) insertItem(sheetRange.index_, undefined, [payload]); setIsEditingOnboarding(false); };
 
   const [activeTab, setActiveTab] = useState('templates');
   const [showCancelCopyHint, setShowCancelCopyHint] = useState(true);
@@ -824,6 +831,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     }
     return { headerInfo: DEFAULT_HEADER_INFO, headerInfoRowIndex: null };
   }, [rows]);
+
+  const onboardingTexts = useMemo(() => { try { if (headerInfo && headerInfo.startsWith("{")) return { ...DEFAULT_ONBOARDING_TEXTS, ...JSON.parse(headerInfo) }; } catch {} return DEFAULT_ONBOARDING_TEXTS; }, [headerInfo]);
 
   const handleHeaderInfoEnter = () => {
     if (headerInfoTimerRef.current) {
@@ -1637,61 +1646,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
             >
               ФИНТЕХПАРТНЕР
             </span>
-            <div
-              data-canvas-id="header-info-wrapper"
-              className="relative inline-flex items-center"
-              onMouseEnter={handleHeaderInfoEnter}
-              onMouseLeave={handleHeaderInfoLeave}
-            >
-              <button
-                type="button"
-                data-canvas-id="header-info-btn"
-                onClick={() => setIsHeaderInfoOpen((prev) => !prev)}
-                className="inline-flex cursor-pointer items-center justify-center rounded-full p-1 transition-opacity hover:opacity-80"
-                style={{ color: THEME.primary }}
-                aria-label="Памятка для сотрудников"
-              >
-                <Info className="h-5 w-5" />
-              </button>
-
-              <div
-                data-canvas-id="header-info-popover"
-                className={`absolute left-0 top-full z-50 mt-2 w-80 rounded-xl border p-4 shadow-xl transition-all duration-200 sm:w-96 ${
-                  isHeaderInfoOpen
-                    ? 'pointer-events-auto translate-y-0 opacity-100'
-                    : 'pointer-events-none -translate-y-1 opacity-0'
-                }`}
-                style={{
-                  backgroundColor: THEME.card,
-                  borderColor: isDark ? 'rgba(56, 189, 248, 0.35)' : 'rgba(32, 148, 200, 0.35)',
-                  color: THEME.fg,
-                }}
-              >
-                {canEdit && isAdminUnlocked && (
-                  <button
-                    type="button"
-                    data-canvas-id="header-info-edit-btn"
-                    onClick={() => {
-                      setHeaderInfoDraft(headerInfo);
-                      setIsHeaderInfoOpen(false);
-                      setIsHeaderInfoEditOpen(true);
-                    }}
-                    title="Редактировать памятку"
-                    className="absolute right-2.5 top-2.5 rounded-md p-1 opacity-30 transition-opacity hover:opacity-100"
-                    style={{ color: THEME.mutedText }}
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </button>
-                )}
-                <p
-                  data-canvas-id="header-info-text"
-                  className="whitespace-pre-line pr-5 text-xs leading-relaxed sm:text-[13px]"
-                  style={{ color: THEME.fg }}
-                >
-                  {headerInfo}
-                </p>
-              </div>
-            </div>
+            <button type="button" onClick={openOnboardingManual} title="Справка" className="relative inline-flex items-center justify-center rounded-full p-1 transition-all duration-500 hover:scale-110" style={{ color: THEME.primary, boxShadow: highlightInfoIcon ? "0 0 16px 4px " + THEME.primary : "none", backgroundColor: highlightInfoIcon ? "rgba(32,148,200,0.22)" : "transparent" }}>{highlightInfoIcon && <span className="pointer-events-none absolute inset-0 animate-ping rounded-full opacity-75" style={{ backgroundColor: THEME.primary }} />}<Info className="relative h-5 w-5" /></button>
           </div>
                       {showCancelCopyHint && (
             <div
@@ -4932,29 +4887,36 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
           </div>
         )}
         {showOnboarding && (
-          <div data-canvas-id="onboarding-overlay" className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div data-canvas-id="onboarding-card" onMouseEnter={() => { setOnboardingPaused(true); setOnboardingFading(false); }} onMouseLeave={() => setOnboardingPaused(false)} className={"pointer-events-auto relative w-full max-w-lg rounded-2xl border p-5 shadow-2xl backdrop-blur-md transition-all duration-500 " + (onboardingFading ? "opacity-0 scale-95" : "opacity-100 scale-100")} style={{ backgroundColor: isDark ? "rgba(30, 41, 59, 0.92)" : "rgba(255, 255, 255, 0.94)", borderColor: THEME.primary, color: THEME.fg }}>
-              <button type="button" data-canvas-id="onboarding-close-btn" onClick={dismissOnboarding} title="Закрыть подсказку" className="absolute right-3.5 top-3.5 rounded-lg p-1.5 opacity-60 transition-opacity hover:opacity-100" style={{ color: THEME.fg }}><X className="h-4 w-4" /></button>
-              <div className="mb-3.5 border-b pb-2.5 pr-7" style={{ borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)" }}>
-                <div className="text-base font-bold tracking-tight"><span style={{ color: THEME.primary }}>ФИНТЕХПАРТНЕР</span><span> — шаблоны ответов</span></div>
-                <p className="mt-0.5 text-[11px]" style={{ color: THEME.mutedText }}>{onboardingPaused ? "Таймер на паузе, пока курсор наведён на окно" : "Подсказка закроется автоматически через 15 секунд"}</p>
+          <div onClick={dismissOnboarding} className={"fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-500 " + (onboardingFading ? "opacity-0" : "opacity-100")} style={{ backgroundColor: "rgba(0,0,0,0.25)" }}>
+            <div onClick={(e) => e.stopPropagation()} onMouseEnter={() => { setOnboardingPaused(true); setOnboardingFading(false); }} onMouseLeave={() => setOnboardingPaused(false)} className={"relative w-full max-w-lg rounded-2xl border p-5 shadow-2xl backdrop-blur-md transition-all duration-500 " + (onboardingFading ? "scale-95 opacity-0" : "scale-100 opacity-100")} style={{ backgroundColor: isDark ? "rgba(30,41,59,0.80)" : "rgba(255,255,255,0.82)", borderColor: THEME.primary, color: THEME.fg }}>
+              <div className="absolute right-3.5 top-3.5 flex items-center gap-1">
+                {canEdit && isAdminUnlocked && !isEditingOnboarding && (<button type="button" onClick={() => { setOnboardingTextsDraft(onboardingTexts); setIsEditingOnboarding(true); }} className="rounded-lg p-1.5 opacity-60 hover:opacity-100"><Pencil className="h-4 w-4" /></button>)}
+                <button type="button" onClick={dismissOnboarding} className="rounded-lg p-1.5 opacity-60 hover:opacity-100"><X className="h-4 w-4" /></button>
               </div>
-              <div className="space-y-2.5 text-xs leading-relaxed">
-                <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: isDark ? "rgba(56,189,248,0.16)" : "rgba(32,148,200,0.12)" }}><Copy className="h-4 w-4" style={{ color: THEME.primary }} /></div><div><span className="font-bold">Быстрое копирование:</span> просто нажмите на любую карточку шаблона или строку отмены — готовый текст сразу скопируется в буфер обмена.</div></div>
-                <div className="flex items-start gap-2.5"><div className="mt-0.5 inline-flex shrink-0 items-center rounded-lg border p-0.5" style={{ backgroundColor: THEME.lane, borderColor: isDark ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.12)" }}><button type="button" onClick={() => handleThemeChange(false)} className="rounded-md p-1 transition-colors" style={{ backgroundColor: !isDark ? THEME.card : "transparent", color: !isDark ? "#EAB308" : THEME.mutedText }}><Sun className="h-3.5 w-3.5" /></button><button type="button" onClick={() => handleThemeChange(true)} className="rounded-md p-1 transition-colors" style={{ backgroundColor: isDark ? THEME.card : "transparent", color: isDark ? "#FEF08A" : THEME.mutedText }}><Moon className="h-3.5 w-3.5" /></button></div><div><span className="font-bold">Смена темы:</span> нажмите на переключатель <span className="font-semibold">☀️ / 🌙</span> в шапке (или прямо здесь), чтобы выбрать светлую или тёмную тему.</div></div>
-                <div className="flex items-start gap-2.5"><div className="mt-0.5 inline-flex h-7 shrink-0 items-center gap-0.5 rounded-lg border px-1.5 text-[11px] font-bold" style={{ backgroundColor: THEME.lane, borderColor: isDark ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.12)", color: THEME.primary }}>6|7|8</div><div><span className="font-bold">Сетка (6 | 7 | 8):</span> переключатель в шапке меняет количество ячеек по горизонтали в одном ряду под размер вашего монитора.</div></div>
-                <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border" style={{ backgroundColor: THEME.lane, borderColor: isDark ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.12)", color: THEME.fg }}><Rows3 className="h-3.5 w-3.5" /></div><div><span className="font-bold">Режим «Компактно»:</span> скрывает текст ответов внутри карточек, оставляя только заголовки для быстрого обзора.</div></div>
-                <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/15"><Star className="h-4 w-4 text-amber-500" fill="#F59E0B" /></div><div><span className="font-bold">Избранное:</span> нажмите на звёздочку в углу карточки, чтобы закрепить нужные шаблоны вверху списка и во вкладке «Избранное».</div></div>
-                <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-500/15"><Flame className="h-4 w-4 text-orange-500" fill="#F97316" /></div><div><span className="font-bold">Часто используемые:</span> шаблоны, которые вы копируете чаще всего, автоматически поднимаются вверх (сбросить можно кнопкой «Сбросить 🔥» внизу).</div></div>
-                <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: isDark ? "rgba(56,189,248,0.16)" : "rgba(32,148,200,0.12)" }}><Tag className="h-4 w-4" style={{ color: THEME.primary }} /></div><div><span className="font-bold">Вкладки и теги:</span> переключайтесь между разделами вверху (шаблоны, нерезиденты, расшифровка отмен) и фильтруйте ответы по цветным тегам.</div></div>
+              <div className="mb-3.5 border-b pb-2.5 pr-14" style={{ borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)" }}>
+                <div className="text-base font-bold"><span style={{ color: THEME.primary }}>ФИНТЕХПАРТНЕР</span><span> — шаблоны ответов</span></div>
+                <p className="mt-0.5 text-[11px]" style={{ color: THEME.mutedText }}>{isEditingOnboarding ? "Редактирование текста" : onboardingPaused ? "Пауза (" + onboardingSecondsLeft + " сек)" : "Закроется через " + onboardingSecondsLeft + " сек"}</p>
               </div>
+              {isEditingOnboarding ? (
+                <form onSubmit={handleSaveOnboardingTexts} className="space-y-2 text-xs">
+                  {["copy","theme","grid","compact","fav","freq","tags"].map((k) => (<input key={k} type="text" value={onboardingTextsDraft[k] || ""} onChange={(e) => setOnboardingTextsDraft((p) => ({ ...p, [k]: e.target.value }))} className="w-full rounded-lg border px-2.5 py-1 text-xs" style={{ backgroundColor: isDark ? "#0F172A" : "#FFF", color: THEME.fg }} />))}
+                  <div className="flex justify-end gap-2 pt-1"><button type="button" onClick={() => setIsEditingOnboarding(false)} className="rounded-lg border px-3 py-1">Отмена</button><button type="submit" className="rounded-lg px-3 py-1" style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}>Сохранить</button></div>
+                </form>
+              ) : (<div className="space-y-2.5 text-xs leading-relaxed">
+  <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: "rgba(32,148,200,0.14)" }}><Copy className="h-4 w-4" style={{ color: THEME.primary }} /></div><div><b>Быстрое копирование:</b> {onboardingTexts.copy}</div></div>
+  <div className="flex items-start gap-2.5"><div className="mt-0.5 inline-flex shrink-0 rounded-lg border p-0.5" style={{ backgroundColor: isDark ? "rgba(15,23,42,0.75)" : "#F1F5F9", borderColor: isDark ? "rgba(255,255,255,0.22)" : "#CBD5E1" }}><button type="button" onClick={() => handleThemeChange(false)} className="rounded-md p-1 transition-all" style={{ backgroundColor: !isDark ? "#FFFFFF" : "transparent", color: !isDark ? "#D97706" : "#94A3B8", boxShadow: !isDark ? "0 1px 2px rgba(0,0,0,0.12)" : "none" }}><Sun className="h-3.5 w-3.5" /></button><button type="button" onClick={() => handleThemeChange(true)} className="rounded-md p-1 transition-all" style={{ backgroundColor: isDark ? "#334155" : "transparent", color: isDark ? "#FDE047" : "#475569", boxShadow: isDark ? "0 1px 2px rgba(0,0,0,0.25)" : "none" }}><Moon className="h-3.5 w-3.5" /></button></div><div><b>Смена темы:</b> {onboardingTexts.theme}</div></div>
+  <div className="flex items-start gap-2.5"><div className="mt-0.5 inline-flex h-7 shrink-0 items-center rounded-lg border px-1.5 text-[11px] font-bold" style={{ backgroundColor: THEME.lane, color: THEME.primary }}>6|7|8</div><div><b>Сетка (6 | 7 | 8):</b> {onboardingTexts.grid}</div></div>
+  <div className="flex items-start gap-2.5"><button type="button" onClick={handleToggleCompactMode} className="mt-0.5 inline-flex h-7 shrink-0 items-center rounded-lg border px-2" style={{ backgroundColor: isCompactMode ? THEME.primary : THEME.card, color: isCompactMode ? THEME.primaryFg : THEME.fg }}>{isCompactMode ? <LayoutGrid className="h-3.5 w-3.5" /> : <Rows3 className="h-3.5 w-3.5" />}</button><div><b>Режим «Компактно»:</b> {onboardingTexts.compact}</div></div>
+  <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/15"><Star className="h-4 w-4 text-amber-500" fill="#F59E0B" /></div><div><b>Избранное:</b> {onboardingTexts.fav}</div></div>
+  <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-500/15"><Flame className="h-4 w-4 text-orange-500" fill="#F97316" /></div><div><b>Часто используемые:</b> {onboardingTexts.freq}</div></div>
+  <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: "rgba(32,148,200,0.14)" }}><Tag className="h-4 w-4" style={{ color: THEME.primary }} /></div><div><b>Вкладки и теги:</b> {onboardingTexts.tags}</div></div>
+</div>)}
               <div className="mt-3.5 border-t pt-2.5 text-[11px]" style={{ borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)", color: THEME.mutedText }}>
-                По всем вопросам и предложениям новых шаблонов: <button type="button" onClick={() => followLink && followLink("https://google.com")} className="cursor-pointer font-semibold underline hover:opacity-80" style={{ color: THEME.primary }}>Григорьев Сергей Юрьевич</button>
+                По всем вопросам и предложениям новых шаблонов: <a href="https://google.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline" style={{ color: THEME.primary }}>Григорьев Сергей Юрьевич</a>
               </div>
             </div>
           </div>
         )}
-
       </div>
     </div>
   );
