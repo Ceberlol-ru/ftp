@@ -446,6 +446,38 @@ function getSavedTheme() {
 
 
 
+function AutoFitTitle({ text, query, renderHighlighted, className, style, canvasId, gridCols }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.fontSize = "";
+      const computed = parseFloat(window.getComputedStyle(el).fontSize) || 13.5;
+      let size = computed;
+      while (el.scrollWidth > el.clientWidth && size > 8.5) {
+        size -= 0.5;
+        el.style.fontSize = size + "px";
+      }
+    };
+    fit();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    if (ro) ro.observe(el);
+    return () => ro && ro.disconnect();
+  }, [text, query, gridCols]);
+  return (
+    <h2
+      ref={ref}
+      data-canvas-id={canvasId}
+      title={text}
+      className={className + " whitespace-nowrap overflow-hidden block min-w-0 flex-1 pr-1"}
+      style={style}
+    >
+      {renderHighlighted(text, query)}
+    </h2>
+  );
+}
+
 function App({ data, updateItem, deleteItem, insertItem, followLink }) {
   const [isDark, setIsDark] = useState(() => {
     try {
@@ -1359,17 +1391,20 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     }
   };
 
-  const gridCols = [6, 7, 8].includes(metaMap.__gridCols) ? metaMap.__gridCols : 6;
+  const [gridCols, setGridCols] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem('ftp_grid_cols'));
+      if ([6, 7, 8].includes(saved)) return saved;
+    } catch {}
+    return 7;
+  });
 
   const handleChangeGridCols = (cols) => {
-    if (!sheetRange) return;
-    const nextMetaMap = { ...metaMap, __gridCols: cols };
-    const serializedMeta = META_PREFIX + JSON.stringify(nextMetaMap);
-    if (metaRowIndex !== null && updateItem) {
-      updateItem(sheetRange.index_, metaRowIndex, [serializedMeta]);
-    } else if (insertItem) {
-      insertItem(sheetRange.index_, undefined, [serializedMeta]);
-    }
+    if (![6, 7, 8].includes(cols)) return;
+    setGridCols(cols);
+    try {
+      localStorage.setItem('ftp_grid_cols', String(cols));
+    } catch {}
   };
 
   const handleToggleBulkSelect = (id) => {
@@ -1726,42 +1761,42 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                   <Check className="h-3.5 w-3.5" />
                   <span data-canvas-id="admin-bulk-mode-text">Массово</span>
                 </button>
-                <div
-                  data-canvas-id="admin-grid-cols-switcher"
-                  className="inline-flex items-center gap-1 rounded-xl border p-1"
-                  style={{
-                    backgroundColor: THEME.lane,
-                    borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)',
-                  }}
-                >
-                  <span
-                    data-canvas-id="admin-grid-cols-label"
-                    className="px-1.5 text-xs font-semibold"
-                    style={{ color: THEME.mutedText }}
-                  >
-                    Сетка:
-                  </span>
-                  {[6, 7, 8].map((cols) => {
-                    const isActive = gridCols === cols;
-                    return (
-                      <button
-                        key={cols}
-                        type="button"
-                        data-canvas-id={`admin-grid-cols-btn-${cols}`}
-                        onClick={() => handleChangeGridCols(cols)}
-                        className="rounded-lg px-2 py-1 text-xs font-bold transition-colors"
-                        style={{
-                          backgroundColor: isActive ? THEME.primary : 'transparent',
-                          color: isActive ? THEME.primaryFg : THEME.fg,
-                        }}
-                      >
-                        <span data-canvas-id={`admin-grid-cols-btn-${cols}-text`}>{cols}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
+                              </>
             )}
+            <div
+              data-canvas-id="grid-cols-switcher"
+              className="inline-flex h-[42px] items-center gap-1 rounded-xl border p-1"
+              style={{
+                backgroundColor: THEME.lane,
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)',
+              }}
+            >
+              <span
+                data-canvas-id="grid-cols-label"
+                className="px-1.5 text-xs font-semibold"
+                style={{ color: THEME.mutedText }}
+              >
+                Сетка:
+              </span>
+              {[6, 7, 8].map((cols) => {
+                const isActive = gridCols === cols;
+                return (
+                  <button
+                    key={cols}
+                    type="button"
+                    data-canvas-id={"grid-cols-btn-" + cols}
+                    onClick={() => handleChangeGridCols(cols)}
+                    className="inline-flex h-full items-center justify-center rounded-lg px-2.5 text-xs font-bold transition-colors"
+                    style={{
+                      backgroundColor: isActive ? THEME.primary : 'transparent',
+                      color: isActive ? THEME.primaryFg : THEME.fg,
+                    }}
+                  >
+                    <span data-canvas-id={"grid-cols-btn-" + cols + "-text"}>{cols}</span>
+                  </button>
+                );
+              })}
+            </div>
             <div
               data-canvas-id="theme-switcher"
               className="inline-flex h-[42px] items-center rounded-xl border p-1"
@@ -2502,23 +2537,17 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                   <div data-canvas-id={`macro-card-${item.id}-top`}>
                     <div
                       data-canvas-id={`macro-card-${item.id}-header`}
-                      className={`flex items-start justify-between gap-1.5 ${isCompactMode ? 'mb-0 pb-0' : 'mb-1.5 border-b pb-1.5'}`}
+                      className={`flex min-h-[26px] items-center justify-between gap-1.5 ${isCompactMode ? 'mb-0 pb-0' : 'mb-1.5 border-b pb-1.5'}`}
                       style={{ borderColor: cardInnerBorder }}
                     >
-                      <div data-canvas-id={`macro-card-${item.id}-title-wrap`} className="flex flex-wrap items-center gap-1.5">
+                      <div data-canvas-id={`macro-card-${item.id}-title-wrap`} className="flex min-w-0 flex-1 items-center gap-1.5">
                         {isSortMode && (
                           <GripVertical
                             className="h-4 w-4 shrink-0"
                             style={{ color: cardBodyColor }}
                           />
                         )}
-                        <h2
-                          data-canvas-id={`macro-card-${item.id}-title`}
-className={`${gridCols >= 7 ? 'text-[13.5px] min-[2000px]:text-[15.5px]' : 'text-[15px] min-[2000px]:text-[17px]'} font-bold leading-snug`}
-                          style={{ color: cardTitleColor }}
-                        >
-                          {renderHighlighted(item.title, searchQuery)}
-                        </h2>
+                        <AutoFitTitle canvasId={"macro-card-"+item.id+"-title"} text={item.title} query={searchQuery} renderHighlighted={renderHighlighted} gridCols={gridCols} className={(gridCols >= 7 ? "text-[13.5px] min-[2000px]:text-[15.5px]" : "text-[15px] min-[2000px]:text-[17px]") + " font-bold leading-snug"} style={{ color: cardTitleColor }} />
                       </div>
 
                       <div
@@ -2839,23 +2868,17 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                       <div data-canvas-id={`nonres-card-${item.id}-top`}>
                         <div
                           data-canvas-id={`nonres-card-${item.id}-header`}
-                          className={`flex items-start justify-between gap-1.5 ${isCompactMode ? 'mb-0 pb-0' : 'mb-1.5 border-b pb-1.5'}`}
+                          className={`flex min-h-[26px] items-center justify-between gap-1.5 ${isCompactMode ? 'mb-0 pb-0' : 'mb-1.5 border-b pb-1.5'}`}
                           style={{ borderColor: cardInnerBorder }}
                         >
-                          <div data-canvas-id={`nonres-card-${item.id}-title-wrap`} className="flex flex-wrap items-center gap-1.5">
+                          <div data-canvas-id={`nonres-card-${item.id}-title-wrap`} className="flex min-w-0 flex-1 items-center gap-1.5">
                             {isSortMode && (
                               <GripVertical
                                 className="h-4 w-4 shrink-0"
                                 style={{ color: cardBodyColor }}
                               />
                             )}
-                            <h2
-                              data-canvas-id={`nonres-card-${item.id}-title`}
-className={`${gridCols >= 7 ? 'text-[13.5px] min-[2000px]:text-[15.5px]' : 'text-[15px] min-[2000px]:text-[17px]'} font-bold leading-snug`}
-                              style={{ color: cardTitleColor }}
-                            >
-                              {renderHighlighted(item.title, nonResSearchQuery)}
-                            </h2>
+                            <AutoFitTitle canvasId={"nonres-card-"+item.id+"-title"} text={item.title} query={nonResSearchQuery} renderHighlighted={renderHighlighted} gridCols={gridCols} className={(gridCols >= 7 ? "text-[13.5px] min-[2000px]:text-[15.5px]" : "text-[15px] min-[2000px]:text-[17px]") + " font-bold leading-snug"} style={{ color: cardTitleColor }} />
                           </div>
 
                           <div
@@ -3468,23 +3491,7 @@ className={`${gridCols >= 7 ? 'text-[13.5px] min-[2000px]:text-[15.5px]' : 'text
                   <h3 data-canvas-id="add-modal-title" className="text-base font-bold">
                     Новый шаблон ответа
                   </h3>
-                  <p
-                    data-canvas-id="add-modal-contact-note"
-                    className="mt-0.5 text-xs"
-                    style={{ color: THEME.mutedText }}
-                  >
-                    По всем вопросам и предложениям новых шаблонов:{' '}
-                    <button
-                      type="button"
-                      data-canvas-id="add-modal-contact-link"
-                      onClick={() => followLink && followLink('https://mail.google.com/chat/u/0/#chat/dm?email=sugrigoryev@web-zaim.ru')}
-                      title="Написать в Google Chat (sugrigoryev@web-zaim.ru)"
-                      className="cursor-pointer font-semibold hover:underline"
-                      style={{ color: THEME.primary }}
-                    >
-                      Григорьев Сергей Юрьевич
-                    </button>
-                  </p>
+                  
                 </div>
                 <button
                   type="button"
