@@ -4912,7 +4912,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
   <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: "rgba(32,148,200,0.14)" }}><Tag className="h-4 w-4" style={{ color: THEME.primary }} /></div><div><b>Вкладки и теги:</b> {onboardingTexts.tags}</div></div>
 </div>)}
               <div className="mt-3.5 border-t pt-2.5 text-[11px]" style={{ borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)", color: THEME.mutedText }}>
-                По всем вопросам и предложениям новых шаблонов: <a href="https://google.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline" style={{ color: THEME.primary }}>Григорьев Сергей Юрьевич</a>
+                По всем вопросам и предложениям новых шаблонов: <a href="https://mail.google.com/chat/u/0/#chat/dm?email=sugrigoryev@web-zaim.ru" target="_blank" rel="noopener noreferrer" className="font-semibold underline" style={{ color: THEME.primary }}>Григорьев Сергей Юрьевич</a>
               </div>
             </div>
           </div>
