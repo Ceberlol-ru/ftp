@@ -1705,6 +1705,21 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
               <>
                 <button
                   type="button"
+                  data-canvas-id="admin-exit-badge"
+                  onClick={() => { setIsAdminUnlocked(false); setIsSortMode(false); setIsBulkMode(false); }}
+                  title="Выйти из режима администратора"
+                  className="inline-flex items-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-extrabold tracking-wider transition-opacity hover:opacity-80"
+                  style={{
+                    backgroundColor: isDark ? "rgba(56, 189, 248, 0.16)" : "rgba(32, 148, 200, 0.12)",
+                    borderColor: THEME.primary,
+                    color: THEME.primary,
+                  }}
+                >
+                  <span>ADMIN</span>
+                  <X className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
                   data-canvas-id="sort-mode-toggle-btn"
                   onClick={() => {
                     setIsSortMode((prev) => {
@@ -1755,6 +1770,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                 </button>
                               </>
             )}
+            {activeTab !== 'cancellations' && (
             <div
               data-canvas-id="grid-cols-switcher"
               className="inline-flex h-[42px] items-center gap-1 rounded-xl border p-1"
@@ -1789,6 +1805,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                 );
               })}
             </div>
+            )}
             <div
               data-canvas-id="theme-switcher"
               className="inline-flex h-[42px] items-center rounded-xl border p-1"
@@ -2707,10 +2724,26 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
               <span data-canvas-id="add-template-text">Добавить шаблон</span>
             </button>
           ) : (
-            <div data-canvas-id="bottom-add-spacer" />
+            (Object.keys(usageCounts).length > 0 ? (
+              <button
+                type="button"
+                data-canvas-id="reset-frequent-btn"
+                onClick={() => { setUsageCounts({}); try { localStorage.removeItem("ftp_usage_v1"); } catch {} }}
+                title="Сбросить мои часто используемые шаблоны"
+                className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium opacity-70 transition-opacity hover:opacity-100"
+                style={{
+                  backgroundColor: isDark ? "rgba(255, 255, 255, 0.03)" : "rgba(255, 255, 255, 0.5)",
+                  borderColor: isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(15, 23, 42, 0.14)",
+                  color: THEME.mutedText,
+                }}
+              >
+                <Flame className="h-3.5 w-3.5" style={{ color: "#F97316" }} />
+                <span>Сбросить 🔥</span>
+              </button>
+            ) : <div />)
           )}
 
-          <div data-canvas-id="bottom-right-group" className="flex flex-wrap items-center gap-3">
+          <div data-canvas-id="bottom-right-group" className="ml-auto flex flex-wrap items-center gap-3" className="flex flex-wrap items-center gap-3">
             <span data-canvas-id="bottom-contact-note" className="text-xs" style={{ color: THEME.mutedText }}>
               По всем вопросам и предложениям новых шаблонов:{' '}
               <button
@@ -3038,10 +3071,26 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                   <span data-canvas-id="nonres-add-template-text">Добавить шаблон</span>
                 </button>
               ) : (
-                <div data-canvas-id="nonres-bottom-add-spacer" />
+                (Object.keys(usageCounts).length > 0 ? (
+              <button
+                type="button"
+                data-canvas-id="reset-frequent-btn"
+                onClick={() => { setUsageCounts({}); try { localStorage.removeItem("ftp_usage_v1"); } catch {} }}
+                title="Сбросить мои часто используемые шаблоны"
+                className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium opacity-70 transition-opacity hover:opacity-100"
+                style={{
+                  backgroundColor: isDark ? "rgba(255, 255, 255, 0.03)" : "rgba(255, 255, 255, 0.5)",
+                  borderColor: isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(15, 23, 42, 0.14)",
+                  color: THEME.mutedText,
+                }}
+              >
+                <Flame className="h-3.5 w-3.5" style={{ color: "#F97316" }} />
+                <span>Сбросить 🔥</span>
+              </button>
+            ) : <div />)
               )}
 
-              <div data-canvas-id="nonres-bottom-right-group" className="flex flex-wrap items-center gap-3">
+              <div data-canvas-id="nonres-bottom-right-group" className="ml-auto flex flex-wrap items-center gap-3" className="flex flex-wrap items-center gap-3">
                 <span data-canvas-id="nonres-bottom-contact-note" className="text-xs" style={{ color: THEME.mutedText }}>
                   По всем вопросам и предложениям новых шаблонов:{' '}
                   <button
