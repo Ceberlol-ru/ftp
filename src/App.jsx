@@ -538,13 +538,19 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
 
   const [activeTab, setActiveTab] = useState('templates');
   const [showCancelCopyHint, setShowCancelCopyHint] = useState(true);
+  const [cancelCopyHintFading, setCancelCopyHintFading] = useState(true);
 
   useEffect(() => {
     setShowCancelCopyHint(true);
-    const timer = setTimeout(() => {
-      setShowCancelCopyHint(false);
-    }, 5500);
-    return () => clearTimeout(timer);
+    setCancelCopyHintFading(true);
+    const raf = requestAnimationFrame(() => setCancelCopyHintFading(false));
+    const fadeTimer = setTimeout(() => setCancelCopyHintFading(true), 5000);
+    const hideTimer = setTimeout(() => setShowCancelCopyHint(false), 5500);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(fadeTimer);
+      clearTimeout(hideTimer);
+    };
   }, [activeTab]);
   const [searchQuery, setSearchQuery] = useState('');
   const [nonResSearchQuery, setNonResSearchQuery] = useState('');
@@ -1684,15 +1690,15 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                       {showCancelCopyHint && (
             <div
               data-canvas-id="header-copy-hint"
-              className="mx-auto flex items-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs font-semibold shadow-sm"
+              className={"mx-auto flex items-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-all duration-500 " + (cancelCopyHintFading ? "opacity-0 -translate-y-1 pointer-events-none" : "opacity-100 translate-y-0")}
               style={{
-                backgroundColor: isDark ? '#1E293B' : THEME.lane,
+                backgroundColor: isDark ? "#1E293B" : THEME.lane,
                 borderColor: THEME.primary,
-                color: isDark ? '#FFFFFF' : THEME.fg,
+                color: isDark ? "#FFFFFF" : THEME.fg,
               }}
             >
-              <Info className="h-4 w-4 shrink-0" style={{ color: isDark ? '#38BDF8' : THEME.primary }} />
-              <span style={{ color: isDark ? '#FFFFFF' : THEME.fg }}>
+              <Copy className="h-4 w-4 shrink-0" style={{ color: isDark ? "#38BDF8" : THEME.primary }} />
+              <span style={{ color: isDark ? "#FFFFFF" : THEME.fg }}>
                 Скопировать текст можно с помощью нажатия на ячейку
               </span>
             </div>
@@ -2737,7 +2743,6 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                   color: THEME.mutedText,
                 }}
               >
-                <Flame className="h-3.5 w-3.5" style={{ color: "#F97316" }} />
                 <span>Сбросить 🔥</span>
               </button>
             ) : <div />)
@@ -3084,7 +3089,6 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                   color: THEME.mutedText,
                 }}
               >
-                <Flame className="h-3.5 w-3.5" style={{ color: "#F97316" }} />
                 <span>Сбросить 🔥</span>
               </button>
             ) : <div />)
