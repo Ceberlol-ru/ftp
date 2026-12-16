@@ -1686,23 +1686,15 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
               data-canvas-id="header-copy-hint"
               className="mx-auto flex items-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs font-semibold shadow-sm"
               style={{
-                backgroundColor: '#1E293B',
+                backgroundColor: isDark ? '#1E293B' : THEME.lane,
                 borderColor: THEME.primary,
-                color: '#FFFFFF',
+                color: isDark ? '#FFFFFF' : THEME.fg,
               }}
             >
-              <Info className="h-4 w-4 shrink-0" style={{ color: '#38BDF8' }} />
-              <span style={{ color: '#FFFFFF' }}>
+              <Info className="h-4 w-4 shrink-0" style={{ color: isDark ? '#38BDF8' : THEME.primary }} />
+              <span style={{ color: isDark ? '#FFFFFF' : THEME.fg }}>
                 Скопировать текст можно с помощью нажатия на ячейку
               </span>
-              <button
-                type="button"
-                onClick={() => setShowCancelCopyHint(false)}
-                className="ml-1 rounded-md p-0.5 opacity-80 hover:opacity-100"
-                style={{ color: '#FFFFFF' }}
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
             </div>
           )}
           <div
@@ -3155,7 +3147,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                           onClick={() => {
                             if (!isSortMode) handleCopyCancel(item);
                           }}
-                          className={`group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 shadow-2xs transition-all hover:shadow-sm ${
+                          className={`group flex items-center justify-between gap-3 rounded-xl border px-3 py-2 shadow-2xs transition-all hover:shadow-sm ${
                             isSortMode ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
                           }`}
                           style={{
@@ -3180,7 +3172,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                             )}
                             <span
                               data-canvas-id={`cancel-row-${item.id}-text`}
-                              className="text-xs leading-snug sm:text-[13px]"
+                              className="text-xs leading-snug"
                               style={{ color: THEME.fg }}
                             >
                               {renderHighlighted(item.text, cancelSearchQuery)}
@@ -3315,7 +3307,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                           onClick={() => {
                             if (!isSortMode) handleCopyCancel(item);
                           }}
-                          className={`group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 shadow-2xs transition-all hover:shadow-sm ${
+                          className={`group flex items-center justify-between gap-3 rounded-xl border px-3 py-2 shadow-2xs transition-all hover:shadow-sm ${
                             isSortMode ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
                           }`}
                           style={{
@@ -3340,7 +3332,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                             )}
                             <span
                               data-canvas-id={`cancel-row-${item.id}-text`}
-                              className="text-xs leading-snug sm:text-[13px]"
+                              className="text-xs leading-snug"
                               style={{ color: THEME.fg }}
                             >
                               {renderHighlighted(item.text, cancelSearchQuery)}
