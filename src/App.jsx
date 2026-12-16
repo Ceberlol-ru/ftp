@@ -555,6 +555,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
   const [isEditingOnboarding, setIsEditingOnboarding] = useState(false);
   const [onboardingDraftList, setOnboardingDraftList] = useState([]);
   const [onboardingCacheNotice, setOnboardingCacheNotice] = useState(false);
+  const [pendingResetAt, setPendingResetAt] = useState(0);
   const openOnboardingManual = () => {
     setOnboardingSecondsLeft(15); setOnboardingPaused(false);
     setIsEditingOnboarding(false); setOnboardingFading(true);
@@ -882,7 +883,10 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
   }, [headerInfo]);
 
   useEffect(() => {
-    if (!rows || rows.length === 0) return;
+    if (!rows || rows.length === 0) {
+      try { if (!localStorage.getItem("ftp_onboarding_seen_v1")) { setOnboardingSecondsLeft(15); setShowOnboarding(true); } } catch {}
+      return;
+    }
     try {
       const seenAt = Number(localStorage.getItem("ftp_onboarding_seen_v1")) || 0;
       const isExpired = !seenAt || (Date.now() - seenAt >= 604800000);
@@ -897,7 +901,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
   const handleSaveOnboardingItems = (e) => {
     e.preventDefault(); if (!sheetRange) return;
     const cleanItems = onboardingDraftList.filter((it) => it.title.trim() || it.text.trim());
-    const payload = INFO_PREFIX + JSON.stringify({ items: cleanItems, resetAt: onboardingResetAt });
+    const effectiveReset = Math.max(onboardingResetAt, pendingResetAt);
+    const payload = INFO_PREFIX + JSON.stringify({ items: cleanItems, resetAt: effectiveReset });
     if (headerInfoRowIndex !== null && updateItem) updateItem(sheetRange.index_, headerInfoRowIndex, [payload]);
     else if (insertItem) insertItem(sheetRange.index_, undefined, [payload]);
     setIsEditingOnboarding(false);
@@ -906,7 +911,9 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
   const handleResetOnboardingCacheAll = () => {
     if (!sheetRange) return;
     const current = isEditingOnboarding ? onboardingDraftList : onboardingItems;
-    const payload = INFO_PREFIX + JSON.stringify({ items: current, resetAt: Date.now() });
+    const now = Date.now();
+    setPendingResetAt(now);
+    const payload = INFO_PREFIX + JSON.stringify({ items: current, resetAt: now });
     if (headerInfoRowIndex !== null && updateItem) updateItem(sheetRange.index_, headerInfoRowIndex, [payload]);
     else if (insertItem) insertItem(sheetRange.index_, undefined, [payload]);
     setOnboardingCacheNotice(true);
