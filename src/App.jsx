@@ -536,6 +536,12 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     }
   });
 
+  const [showOnboarding, setShowOnboarding] = useState(() => { try { const t = Number(localStorage.getItem("ftp_onboarding_seen_v1")); if (t && Date.now() - t < 30 * 24 * 60 * 60 * 1000) return false; } catch {} return true; });
+  const [onboardingFading, setOnboardingFading] = useState(true);
+  const [onboardingPaused, setOnboardingPaused] = useState(false);
+  const dismissOnboarding = () => { setOnboardingFading(true); try { localStorage.setItem("ftp_onboarding_seen_v1", String(Date.now())); } catch {} setTimeout(() => setShowOnboarding(false), 500); };
+  useEffect(() => { if (!showOnboarding) return; const e = setTimeout(() => setOnboardingFading(false), 150); if (onboardingPaused) return () => clearTimeout(e); const f = setTimeout(() => { setOnboardingFading(true); try { localStorage.setItem("ftp_onboarding_seen_v1", String(Date.now())); } catch {} }, 15000); const h = setTimeout(() => setShowOnboarding(false), 15500); return () => { clearTimeout(e); clearTimeout(f); clearTimeout(h); }; }, [showOnboarding, onboardingPaused]);
+
   const [activeTab, setActiveTab] = useState('templates');
   const [showCancelCopyHint, setShowCancelCopyHint] = useState(true);
   const [cancelCopyHintFading, setCancelCopyHintFading] = useState(true);
@@ -4925,6 +4931,30 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
             </form>
           </div>
         )}
+        {showOnboarding && (
+          <div data-canvas-id="onboarding-overlay" className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div data-canvas-id="onboarding-card" onMouseEnter={() => { setOnboardingPaused(true); setOnboardingFading(false); }} onMouseLeave={() => setOnboardingPaused(false)} className={"pointer-events-auto relative w-full max-w-lg rounded-2xl border p-5 shadow-2xl backdrop-blur-md transition-all duration-500 " + (onboardingFading ? "opacity-0 scale-95" : "opacity-100 scale-100")} style={{ backgroundColor: isDark ? "rgba(30, 41, 59, 0.92)" : "rgba(255, 255, 255, 0.94)", borderColor: THEME.primary, color: THEME.fg }}>
+              <button type="button" data-canvas-id="onboarding-close-btn" onClick={dismissOnboarding} title="Закрыть подсказку" className="absolute right-3.5 top-3.5 rounded-lg p-1.5 opacity-60 transition-opacity hover:opacity-100" style={{ color: THEME.fg }}><X className="h-4 w-4" /></button>
+              <div className="mb-3.5 border-b pb-2.5 pr-7" style={{ borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)" }}>
+                <div className="text-base font-bold tracking-tight"><span style={{ color: THEME.primary }}>ФИНТЕХПАРТНЕР</span><span> — шаблоны ответов</span></div>
+                <p className="mt-0.5 text-[11px]" style={{ color: THEME.mutedText }}>{onboardingPaused ? "Таймер на паузе, пока курсор наведён на окно" : "Подсказка закроется автоматически через 15 секунд"}</p>
+              </div>
+              <div className="space-y-2.5 text-xs leading-relaxed">
+                <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: isDark ? "rgba(56,189,248,0.16)" : "rgba(32,148,200,0.12)" }}><Copy className="h-4 w-4" style={{ color: THEME.primary }} /></div><div><span className="font-bold">Быстрое копирование:</span> просто нажмите на любую карточку шаблона или строку отмены — готовый текст сразу скопируется в буфер обмена.</div></div>
+                <div className="flex items-start gap-2.5"><div className="mt-0.5 inline-flex shrink-0 items-center rounded-lg border p-0.5" style={{ backgroundColor: THEME.lane, borderColor: isDark ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.12)" }}><button type="button" onClick={() => handleThemeChange(false)} className="rounded-md p-1 transition-colors" style={{ backgroundColor: !isDark ? THEME.card : "transparent", color: !isDark ? "#EAB308" : THEME.mutedText }}><Sun className="h-3.5 w-3.5" /></button><button type="button" onClick={() => handleThemeChange(true)} className="rounded-md p-1 transition-colors" style={{ backgroundColor: isDark ? THEME.card : "transparent", color: isDark ? "#FEF08A" : THEME.mutedText }}><Moon className="h-3.5 w-3.5" /></button></div><div><span className="font-bold">Смена темы:</span> нажмите на переключатель <span className="font-semibold">☀️ / 🌙</span> в шапке (или прямо здесь), чтобы выбрать светлую или тёмную тему.</div></div>
+                <div className="flex items-start gap-2.5"><div className="mt-0.5 inline-flex h-7 shrink-0 items-center gap-0.5 rounded-lg border px-1.5 text-[11px] font-bold" style={{ backgroundColor: THEME.lane, borderColor: isDark ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.12)", color: THEME.primary }}>6|7|8</div><div><span className="font-bold">Сетка (6 | 7 | 8):</span> переключатель в шапке меняет количество ячеек по горизонтали в одном ряду под размер вашего монитора.</div></div>
+                <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border" style={{ backgroundColor: THEME.lane, borderColor: isDark ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.12)", color: THEME.fg }}><Rows3 className="h-3.5 w-3.5" /></div><div><span className="font-bold">Режим «Компактно»:</span> скрывает текст ответов внутри карточек, оставляя только заголовки для быстрого обзора.</div></div>
+                <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/15"><Star className="h-4 w-4 text-amber-500" fill="#F59E0B" /></div><div><span className="font-bold">Избранное:</span> нажмите на звёздочку в углу карточки, чтобы закрепить нужные шаблоны вверху списка и во вкладке «Избранное».</div></div>
+                <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-500/15"><Flame className="h-4 w-4 text-orange-500" fill="#F97316" /></div><div><span className="font-bold">Часто используемые:</span> шаблоны, которые вы копируете чаще всего, автоматически поднимаются вверх (сбросить можно кнопкой «Сбросить 🔥» внизу).</div></div>
+                <div className="flex items-start gap-2.5"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: isDark ? "rgba(56,189,248,0.16)" : "rgba(32,148,200,0.12)" }}><Tag className="h-4 w-4" style={{ color: THEME.primary }} /></div><div><span className="font-bold">Вкладки и теги:</span> переключайтесь между разделами вверху (шаблоны, нерезиденты, расшифровка отмен) и фильтруйте ответы по цветным тегам.</div></div>
+              </div>
+              <div className="mt-3.5 border-t pt-2.5 text-[11px]" style={{ borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)", color: THEME.mutedText }}>
+                По всем вопросам и предложениям новых шаблонов: <button type="button" onClick={() => followLink && followLink("https://google.com")} className="cursor-pointer font-semibold underline hover:opacity-80" style={{ color: THEME.primary }}>Григорьев Сергей Юрьевич</button>
+              </div>
+            </div>
+          </div>
+        )}
+
       </div>
     </div>
   );
