@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { Search, Copy, Check, Pencil, Trash2, Plus, X, Tag, Sun, Moon, Info, GripVertical, Rows3, LayoutGrid, Star, Flame, Settings, Sparkles, BarChart3 } from 'lucide-react';
+import { Search, Copy, Check, Pencil, Trash2, Plus, X, Tag, Sun, Moon, Info, GripVertical, Rows3, LayoutGrid, Star, Flame, Settings, Sparkles, BarChart3, RefreshCw } from 'lucide-react';
 
 function detectBrand() {
   const base = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '';
@@ -355,6 +355,72 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     }, 1000);
     return () => { clearTimeout(e); clearInterval(iv); };
   }, [showOnboarding, onboardingPaused, isEditingOnboarding]);
+
+  const [updateBannerVisible, setUpdateBannerVisible] = useState(() => {
+    try {
+      if (sessionStorage.getItem(P + 'just_updated') === '1') {
+        sessionStorage.removeItem(P + 'just_updated');
+        return true;
+      }
+    } catch {}
+    return false;
+  });
+  const [updateBannerFading, setUpdateBannerFading] = useState(true);
+
+  useEffect(() => {
+    if (!updateBannerVisible) return;
+    setUpdateBannerFading(true);
+    const raf = requestAnimationFrame(() => setUpdateBannerFading(false));
+    const fadeTimer = setTimeout(() => setUpdateBannerFading(true), 6000);
+    const hideTimer = setTimeout(() => setUpdateBannerVisible(false), 6500);
+    return () => { cancelAnimationFrame(raf); clearTimeout(fadeTimer); clearTimeout(hideTimer); };
+  }, [updateBannerVisible]);
+
+  useEffect(() => {
+    let initialScript = null;
+    let hasNewVersion = false;
+    let hiddenTimer = null;
+    const extractBundle = (html) => {
+      const m = html.match(/src="([^"]*assets\/index-[^"]+\.js)"/);
+      return m ? m[1] : null;
+    };
+    const triggerReload = () => {
+      try { sessionStorage.setItem(P + 'just_updated', '1'); } catch {}
+      window.location.reload();
+    };
+    const scheduleReloadIfHidden = () => {
+      if (!hasNewVersion) return;
+      if (document.hidden) {
+        if (!hiddenTimer) hiddenTimer = setTimeout(triggerReload, 10 * 60 * 1000);
+      } else if (hiddenTimer) {
+        clearTimeout(hiddenTimer);
+        hiddenTimer = null;
+      }
+    };
+    const checkVersion = async () => {
+      try {
+        const base = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '/';
+        const res = await fetch(base + 'index.html?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const html = await res.text();
+        const current = extractBundle(html);
+        if (!current) return;
+        if (!initialScript) { initialScript = current; return; }
+        if (current !== initialScript) {
+          hasNewVersion = true;
+          scheduleReloadIfHidden();
+        }
+      } catch {}
+    };
+    checkVersion();
+    const pollIv = setInterval(checkVersion, 3 * 60 * 1000);
+    document.addEventListener('visibilitychange', scheduleReloadIfHidden);
+    return () => {
+      clearInterval(pollIv);
+      if (hiddenTimer) clearTimeout(hiddenTimer);
+      document.removeEventListener('visibilitychange', scheduleReloadIfHidden);
+    };
+  }, [P]);
 
   const [activeTab, setActiveTab] = useState('templates');
   const [cancelToastVisible, setCancelToastVisible] = useState(false);
@@ -1720,7 +1786,22 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
             </button>
           </div>
 
-          {cancelToastVisible && (
+          {updateBannerVisible ? (
+            <div
+              data-canvas-id="header-update-hint"
+              className={"flex items-center justify-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs shadow-sm transition-all duration-500 " + (updateBannerFading ? "opacity-0 -translate-y-1 pointer-events-none" : "opacity-100 translate-y-0")}
+              style={{
+                backgroundColor: isDark ? "#1E293B" : THEME.lane,
+                borderColor: THEME.primary,
+                color: isDark ? "#FFFFFF" : THEME.fg,
+              }}
+            >
+              <RefreshCw className="h-4 w-4 shrink-0" style={{ color: THEME.primary }} />
+              <span data-canvas-id="header-update-hint-text">
+                <strong className="font-bold">Обновления и правки.</strong> Страница была обновлена в фоне
+              </span>
+            </div>
+          ) : cancelToastVisible && (
             <div
               data-canvas-id="header-copy-hint"
               className={"flex items-center justify-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-all duration-500 " + (cancelToastFading ? "opacity-0 -translate-y-1 pointer-events-none" : "opacity-100 translate-y-0")}
