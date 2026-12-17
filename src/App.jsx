@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { Search, Copy, Check, Pencil, Trash2, Plus, X, Tag, Sun, Moon, Info, GripVertical, Rows3, LayoutGrid, CheckSquare, Palette, Flame, Star, Settings, Sparkles } from 'lucide-react';
+import { Search, Copy, Check, Pencil, Trash2, Plus, X, Tag, Sun, Moon, Info, GripVertical, Rows3, LayoutGrid, CheckSquare, Palette, Flame, Star, Settings, Sparkles, BarChart3 } from 'lucide-react';
 
 const LIGHT_THEME = {
   name: 'Breeze',
@@ -81,6 +81,7 @@ const CANCEL_PREFIX = '__CANCEL_REASONS__:';
 const TAG_COLORS_PREFIX = '__TAG_COLORS__:';
 const INFO_PREFIX = '__HEADER_INFO__:';
 const NONRES_PREFIX = '__NONRESIDENT_TEMPLATES__:';
+const STATS_PREFIX = '__USAGE_STATS__:';
 const DEFAULT_HEADER_INFO = 'Здесь вы можете разместить важную памятку или регламент работы с шаблонами для сотрудников.';
 const NEW_BADGE_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -582,6 +583,9 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     return () => { clearTimeout(e); clearInterval(iv); };
   }, [showOnboarding, onboardingPaused, isEditingOnboarding]);
 
+  const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
+  const pendingStatsRef = useRef({ copies: {}, visitLogged: false });
+
   const [activeTab, setActiveTab] = useState('templates');
   const [showCancelCopyHint, setShowCancelCopyHint] = useState(true);
   const [cancelCopyHintFading, setCancelCopyHintFading] = useState(true);
@@ -737,7 +741,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
       const hRow = Array.isArray(headerRowObj.row) ? headerRowObj.row : [];
       const bRow = Array.isArray(bodyRowObj.row) ? bodyRowObj.row : [];
 
-      if (typeof hRow[0] === 'string' && (hRow[0].startsWith(META_PREFIX) || hRow[0].startsWith(CANCEL_PREFIX) || hRow[0].startsWith(TAG_COLORS_PREFIX) || hRow[0].startsWith(INFO_PREFIX) || hRow[0].startsWith(NONRES_PREFIX))) continue;
+      if (typeof hRow[0] === 'string' && (hRow[0].startsWith(META_PREFIX) || hRow[0].startsWith(CANCEL_PREFIX) || hRow[0].startsWith(TAG_COLORS_PREFIX) || hRow[0].startsWith(INFO_PREFIX) || hRow[0].startsWith(NONRES_PREFIX) || hRow[0].startsWith(STATS_PREFIX))) continue;
 
       const hasHeaderText = hRow.some((cell) => typeof cell === 'string' && cell.trim().length > 0);
       const hasBodyText = bRow.some((cell) => typeof cell === 'string' && cell.trim().length > 0);
@@ -851,6 +855,17 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     }
   };
 
+  const { statsData, statsRowIndex } = useMemo(() => {
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (r && Array.isArray(r.row) && typeof r.row[0] === 'string' && r.row[0].startsWith(STATS_PREFIX)) {
+        try { const p = JSON.parse(r.row[0].slice(STATS_PREFIX.length)); return { statsData: { copies: p.copies || {}, dailyVisitors: p.dailyVisitors || {} }, statsRowIndex: r.index_ }; } catch {}
+        return { statsData: { copies: {}, dailyVisitors: {} }, statsRowIndex: r.index_ };
+      }
+    }
+    return { statsData: { copies: {}, dailyVisitors: {} }, statsRowIndex: null };
+  }, [rows]);
+
   const { headerInfo, headerInfoRowIndex } = useMemo(() => {
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
@@ -897,6 +912,40 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
       }
     } catch {}
   }, [rows, onboardingResetAt]);
+
+  const flushStatsToSheet = () => {
+    if (!sheetRange) return;
+    const pending = pendingStatsRef.current;
+    const hasCopies = Object.keys(pending.copies).length > 0;
+    if (!hasCopies && pending.visitLogged) return;
+    const nextCopies = { ...(statsData.copies || {}) };
+    Object.entries(pending.copies).forEach(([id, cnt]) => { nextCopies[id] = (Number(nextCopies[id]) || 0) + cnt; });
+    const nextDaily = { ...(statsData.dailyVisitors || {}) };
+    if (!pending.visitLogged) {
+      let vid = "";
+      try {
+        vid = localStorage.getItem("ftp_visitor_id") || ("u_" + Math.random().toString(36).slice(2, 10));
+        localStorage.setItem("ftp_visitor_id", vid);
+      } catch { vid = "anon"; }
+      const today = new Date().toISOString().slice(0, 10);
+      const list = Array.isArray(nextDaily[today]) ? [...nextDaily[today]] : [];
+      if (!list.includes(vid)) list.push(vid);
+      nextDaily[today] = list;
+    }
+    const cutoff = new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10);
+    Object.keys(nextDaily).forEach((d) => { if (d < cutoff) delete nextDaily[d]; });
+    pendingStatsRef.current = { copies: {}, visitLogged: true };
+    const payload = STATS_PREFIX + JSON.stringify({ copies: nextCopies, dailyVisitors: nextDaily });
+    if (statsRowIndex !== null && updateItem) updateItem(sheetRange.index_, statsRowIndex, [payload]);
+    else if (insertItem) insertItem(sheetRange.index_, undefined, [payload]);
+  };
+
+  useEffect(() => {
+    if (!rows || rows.length === 0) return;
+    const t1 = setTimeout(flushStatsToSheet, 4000);
+    const iv = setInterval(flushStatsToSheet, 15000);
+    return () => { clearTimeout(t1); clearInterval(iv); };
+  }, [rows, statsRowIndex]);
 
   const handleSaveOnboardingItems = (e) => {
     e.preventDefault(); if (!sheetRange) return;
@@ -1279,6 +1328,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
         try { localStorage.setItem('ftp_usage_v1', JSON.stringify(next)); } catch {}
         return next;
       });
+      pendingStatsRef.current.copies[item.id] = (pendingStatsRef.current.copies[item.id] || 0) + 1;
       setTimeout(() => {
         setCopiedId((prev) => (prev === item.id ? null : prev));
       }, 1500);
@@ -1797,6 +1847,16 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                   <span data-canvas-id="sort-mode-toggle-text">
                     {isSortMode ? 'Готово (сортировка)' : 'Режим сортировки'}
                   </span>
+                </button>
+                <button
+                  type="button"
+                  data-canvas-id="admin-stats-btn"
+                  onClick={() => { flushStatsToSheet(); setIsStatsModalOpen(true); }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors hover:opacity-85"
+                  style={{ backgroundColor: THEME.card, borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.14)', color: THEME.fg }}
+                >
+                  <BarChart3 className="h-3.5 w-3.5" style={{ color: THEME.primary }} />
+                  <span>Статистика</span>
                 </button>
                 <button
                   type="button"
@@ -4973,6 +5033,110 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
             </form>
           </div>
         )}
+        {isStatsModalOpen && (() => {
+          const allTemplates = [
+            ...items.map((x) => ({ ...x, section: "Шаблоны" })),
+            ...nonResItems.map((x) => ({ ...x, section: "Нерезиденты" }))
+          ];
+          const copiesMap = statsData.copies || {};
+          const ranked = allTemplates
+            .map((t) => ({ ...t, count: Number(copiesMap[t.id]) || 0 }))
+            .sort((a, b) => b.count - a.count);
+          const totalCopies = ranked.reduce((acc, it) => acc + it.count, 0);
+          const topUsed = ranked.filter((it) => it.count > 0).slice(0, 15);
+          const maxCount = topUsed.length > 0 ? topUsed[0].count : 1;
+          const zeroCount = ranked.filter((it) => it.count === 0).length;
+          const todayKey = new Date().toISOString().slice(0, 10);
+          const weekKey = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+          const daily = statsData.dailyVisitors || {};
+          const todayUsers = Array.isArray(daily[todayKey]) ? daily[todayKey].length : 0;
+          const weekSet = new Set();
+          Object.entries(daily).forEach(([d, arr]) => {
+            if (d >= weekKey && Array.isArray(arr)) arr.forEach((v) => weekSet.add(v));
+          });
+          return (
+            <div onClick={() => setIsStatsModalOpen(false)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs">
+              <div onClick={(e) => e.stopPropagation()}
+                className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-2xl border p-5 shadow-2xl"
+                style={{ backgroundColor: THEME.card, borderColor: THEME.primary, color: THEME.fg }}>
+                <div className="mb-4 flex items-center justify-between border-b pb-3"
+                  style={{ borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)" }}>
+                  <div className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5" style={{ color: THEME.primary }} />
+                    <h3 className="text-base font-bold">Аналитика использования — ФИНТЕХПАРТНЕР</h3>
+                  </div>
+                  <button type="button" onClick={() => setIsStatsModalOpen(false)} className="rounded-lg p-1 hover:bg-black/5">
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="mb-4 grid grid-cols-3 gap-2.5 text-center">
+                  <div className="rounded-xl border p-3" style={{ backgroundColor: THEME.lane, borderColor: isDark ? "rgba(255,255,255,0.1)" : "rgba(15,23,42,0.08)" }}>
+                    <div className="text-xl font-extrabold" style={{ color: THEME.primary }}>{todayUsers}</div>
+                    <div className="mt-0.5 text-[11px]" style={{ color: THEME.mutedText }}>Сотрудников сегодня</div>
+                  </div>
+                  <div className="rounded-xl border p-3" style={{ backgroundColor: THEME.lane, borderColor: isDark ? "rgba(255,255,255,0.1)" : "rgba(15,23,42,0.08)" }}>
+                    <div className="text-xl font-extrabold" style={{ color: THEME.primary }}>{weekSet.size}</div>
+                    <div className="mt-0.5 text-[11px]" style={{ color: THEME.mutedText }}>Уникальных за 7 дней</div>
+                  </div>
+                  <div className="rounded-xl border p-3" style={{ backgroundColor: THEME.lane, borderColor: isDark ? "rgba(255,255,255,0.1)" : "rgba(15,23,42,0.08)" }}>
+                    <div className="text-xl font-extrabold" style={{ color: THEME.primary }}>{totalCopies}</div>
+                    <div className="mt-0.5 text-[11px]" style={{ color: THEME.mutedText }}>Всего копирований</div>
+                  </div>
+                </div>
+                <div className="overflow-y-auto pr-1">
+                  <div className="mb-2 flex items-center justify-between text-xs font-bold">
+                    <span>Топ-15 самых популярных шаблонов</span>
+                    <span style={{ color: THEME.mutedText }}>Без копирований: {zeroCount} шт.</span>
+                  </div>
+                  {topUsed.length === 0 ? (
+                    <p className="py-8 text-center text-xs" style={{ color: THEME.mutedText }}>
+                      Статистика ещё накапливается — данные появятся после первых копирований.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {topUsed.map((it, i) => (
+                        <div key={it.id} className="rounded-xl border p-2.5 text-xs"
+                          style={{ borderColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)" }}>
+                          <div className="mb-1 flex items-center justify-between gap-2">
+                            <div className="truncate font-semibold">
+                              <span className="mr-1.5 opacity-60">{i + 1}.</span>{it.title}
+                              <span className="ml-2 rounded px-1.5 py-0.5 text-[10px] opacity-75" style={{ backgroundColor: THEME.lane }}>{it.section}</span>
+                            </div>
+                            <span className="shrink-0 font-mono font-bold" style={{ color: THEME.primary }}>{it.count}</span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: THEME.lane }}>
+                            <div className="h-full rounded-full" style={{ width: Math.max(4, Math.round((it.count / maxCount) * 100)) + "%", backgroundColor: THEME.primary }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs"
+                  style={{ borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)" }}>
+                  <button type="button"
+                    onClick={() => {
+                      if (!sheetRange) return;
+                      pendingStatsRef.current = { copies: {}, visitLogged: true };
+                      const payload = STATS_PREFIX + JSON.stringify({ copies: {}, dailyVisitors: {} });
+                      if (statsRowIndex !== null && updateItem) updateItem(sheetRange.index_, statsRowIndex, [payload]);
+                    }}
+                    className="rounded-lg border px-3 py-1.5 font-semibold text-red-500 hover:bg-red-500/10"
+                    style={{ borderColor: "rgba(239,68,68,0.35)" }}>
+                    Сбросить статистику
+                  </button>
+                  <button type="button" onClick={() => setIsStatsModalOpen(false)}
+                    className="rounded-lg px-4 py-1.5 font-semibold"
+                    style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}>
+                    Закрыть
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
         {showOnboarding && (
           <div onClick={dismissOnboarding}
             className={"fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-500 " + (onboardingFading ? "opacity-0" : "opacity-100")}
