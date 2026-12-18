@@ -305,8 +305,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     try {
       const ns = "http:/" + "/www.w3.org/2000/svg";
       const ftpSvg = "<svg xmlns='" + ns + "' viewBox='0 0 64 64'>" +
-        "<circle cx='32' cy='32' r='30' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='2'/>" +
-        "<g transform='translate(15, 13) scale(0.88)'>" +
+        "<circle cx='32' cy='32' r='31' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='1.5'/>" +
+        "<g transform='translate(10, 8) scale(1.12)'>" +
         "<path d='M3 4 C7.5 4 11 7.5 11 12 L11 32 C11 36.5 7.5 40 3 40 Z' fill='#0077DC'/>" +
         "<path d='M3 4 C7.5 4 11 7.5 11 12 L11 21 C6.5 21 3 17.5 3 13 Z' fill='#00E5B0'/>" +
         "<path d='M13 2 H27 C34 2 39 7 39 13 C39 17 37 20.5 33.5 22.5 L25 32 L18 26.5 L26 17.5 C27.5 15.8 28 14.5 28 13 C28 11 26.5 9.5 24 9.5 H19 C15.5 9.5 13 6.5 13 2 Z' fill='#0077DC'/>" +
