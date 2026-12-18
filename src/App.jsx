@@ -170,22 +170,24 @@ function getSavedTheme() {
 function AutoFitTitle({ text, query, renderHighlighted, className, style, canvasId, gridCols }) {
   const ref = useRef(null);
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+    let rafId = 0;
     const fit = () => {
-      el.style.fontSize = '';
+      const el = ref.current;
+      if (!el) return;
+      el.style.fontSize = "";
+      if (el.scrollWidth <= el.clientWidth) return;
       const computed = parseFloat(window.getComputedStyle(el).fontSize) || 13.5;
       let size = computed;
       while (el.scrollWidth > el.clientWidth && size > 8.5) {
         size -= 0.5;
-        el.style.fontSize = size + 'px';
+        el.style.fontSize = size + "px";
       }
     };
-    fit();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
-    if (ro) ro.observe(el);
-    return () => ro && ro.disconnect();
-  }, [text, query, gridCols]);
+    rafId = requestAnimationFrame(fit);
+    const onResize = () => { cancelAnimationFrame(rafId); rafId = requestAnimationFrame(fit); };
+    window.addEventListener("resize", onResize);
+    return () => { cancelAnimationFrame(rafId); window.removeEventListener("resize", onResize); };
+  }, [text, gridCols]);
   return (
     <h2 ref={ref} data-canvas-id={canvasId} title={text} className={`${className} whitespace-nowrap overflow-hidden block min-w-0 flex-1 pr-1`} style={style}>
       {renderHighlighted(text, query)}
@@ -858,8 +860,10 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
   useEffect(() => {
     if (!rows || rows.length === 0) return;
     const t1 = setTimeout(flushStatsToSheet, 4000);
-    const iv = setInterval(flushStatsToSheet, 15000);
-    return () => { clearTimeout(t1); clearInterval(iv); };
+    const iv = setInterval(flushStatsToSheet, 180 * 60 * 1000);
+    const onVis = () => { if (document.hidden) flushStatsToSheet(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => { clearTimeout(t1); clearInterval(iv); document.removeEventListener("visibilitychange", onVis); };
   }, [rows, statsRowIndex]);
 
   const handleSaveOnboardingItems = (e) => {
@@ -1188,35 +1192,6 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
       setEditingItem(null);
     }
     setDeletingItem(null);
-  };
-
-  const handleInfoMouseEnter = () => {
-    if (infoCloseTimerRef.current) {
-      clearTimeout(infoCloseTimerRef.current);
-      infoCloseTimerRef.current = null;
-    }
-    setShowInfoPopover(true);
-  };
-
-  const handleInfoMouseLeave = () => {
-    if (infoCloseTimerRef.current) {
-      clearTimeout(infoCloseTimerRef.current);
-    }
-    infoCloseTimerRef.current = setTimeout(() => {
-      setShowInfoPopover(false);
-    }, 150);
-  };
-
-  const handleSaveHeaderInfo = (e) => {
-    e.preventDefault();
-    if (!sheetRange) return;
-    const payload = INFO_PREFIX + infoDraftText;
-    if (infoRowIndex !== null && updateItem) {
-      updateItem(sheetRange.index_, infoRowIndex, [payload]);
-    } else if (insertItem) {
-      insertItem(sheetRange.index_, undefined, [payload]);
-    }
-    setIsInfoModalOpen(false);
   };
 
   const handleSetTagColor = (tagName, colorId) => {
@@ -1810,7 +1785,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                 backgroundColor: highlightInfoIcon ? "rgba(244,72,94,0.20)" : "transparent"
               }}>
               {highlightInfoIcon && (
-                <span className="pointer-events-none absolute inset-0 animate-ping rounded-full opacity-75"
+                <span className="pointer-events-none absolute inset-0 rounded-full opacity-75"
                   style={{ backgroundColor: THEME.primary }} />
               )}
               <Info className="relative h-5 w-5" />
@@ -2838,7 +2813,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                       <p
                         data-canvas-id={`macro-card-${item.id}-body`}
                      className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug ${
-  needsCollapse && !isExpanded ? 'line-clamp-2 min-[2000px]:line-clamp-3 min-[2000px]:line-clamp-3' : ''
+  needsCollapse && !isExpanded ? 'line-clamp-2 min-[2000px]:line-clamp-3' : ''
 }`}
                         style={{ color: cardBodyColor }}
                       >
@@ -3161,7 +3136,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                           <p
                             data-canvas-id={`nonres-card-${item.id}-body`}
 className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug ${
-  needsCollapse && !isExpanded ? 'line-clamp-2 min-[2000px]:line-clamp-3 min-[2000px]:line-clamp-3' : ''
+  needsCollapse && !isExpanded ? 'line-clamp-2 min-[2000px]:line-clamp-3' : ''
 }`}
                             style={{ color: cardBodyColor }}
                           >
@@ -3484,7 +3459,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                           <p
                             data-canvas-id={`lite-card-${item.id}-body`}
 className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug ${
-  needsCollapse && !isExpanded ? 'line-clamp-2 min-[2000px]:line-clamp-3 min-[2000px]:line-clamp-3' : ''
+  needsCollapse && !isExpanded ? 'line-clamp-2 min-[2000px]:line-clamp-3' : ''
 }`}
                             style={{ color: cardBodyColor }}
                           >
@@ -6355,7 +6330,7 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
           });
           return (
             <div onClick={() => setIsStatsModalOpen(false)}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs">
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 ">
               <div onClick={(e) => e.stopPropagation()}
                 className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-2xl border p-5 shadow-2xl"
                 style={{ backgroundColor: THEME.card, borderColor: THEME.primary, color: THEME.fg }}>
@@ -6443,7 +6418,7 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
             <div onClick={(e) => e.stopPropagation()}
               onMouseEnter={() => { setOnboardingPaused(true); setOnboardingFading(false); }}
               onMouseLeave={() => setOnboardingPaused(false)}
-              className={"relative flex max-h-[88vh] w-full max-w-xl flex-col rounded-2xl border p-5 shadow-2xl backdrop-blur-md transition-all duration-500 " + (onboardingFading ? "scale-95 opacity-0" : "scale-100 opacity-100")}
+              className={"relative flex max-h-[88vh] w-full max-w-xl flex-col rounded-2xl border p-5 shadow-2xl  transition-all duration-500 " + (onboardingFading ? "scale-95 opacity-0" : "scale-100 opacity-100")}
               style={{
                 backgroundColor: isDark ? "rgba(30,29,40,0.82)" : "rgba(255,255,255,0.85)",
                 borderColor: THEME.primary,
