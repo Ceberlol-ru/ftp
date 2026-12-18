@@ -305,17 +305,17 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     try {
       const ns = "http:/" + "/www.w3.org/2000/svg";
       const ftpSvg = "<svg xmlns='" + ns + "' viewBox='0 0 64 64'>" +
-        "<circle cx='32' cy='32' r='31' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='1.5'/>" +
-        "<g transform='translate(10, 8) scale(1.12)'>" +
-        "<path d='M3 4 C7.5 4 11 7.5 11 12 L11 32 C11 36.5 7.5 40 3 40 Z' fill='#0077DC'/>" +
-        "<path d='M3 4 C7.5 4 11 7.5 11 12 L11 21 C6.5 21 3 17.5 3 13 Z' fill='#00E5B0'/>" +
-        "<path d='M13 2 H27 C34 2 39 7 39 13 C39 17 37 20.5 33.5 22.5 L25 32 L18 26.5 L26 17.5 C27.5 15.8 28 14.5 28 13 C28 11 26.5 9.5 24 9.5 H19 C15.5 9.5 13 6.5 13 2 Z' fill='#0077DC'/>" +
-        "<path d='M27 2 C32 2 36 5 38 9.5 L28 9.5 C26.5 7 25 4.5 27 2 Z' fill='#1890FF'/>" +
-        "<path d='M21 19 L34 31 C37.5 34.2 38.5 38.5 36.5 42 L26 42 L26 34.5 C27.5 34.5 28.5 33.5 27.2 32 L16.5 22.5 C15.2 21.2 15.5 19.2 17.5 18.5 Z' fill='#00E5B0'/>" +
-        "<path d='M13 42 H29 C34.5 42 38.5 38.5 38.5 34 L27 34 H19 C15.5 34 13 37.5 13 42 Z' fill='#0077DC'/>" +
-        "<path d='M28 34 H38.5 C38.5 38.5 35.5 41.5 31.5 42 Z' fill='#00B8D9'/>" +
-        "</g></svg>";
-      const yukkiSvg = "<svg xmlns='" + ns + "' viewBox='0 0 64 64'>" +
+      "<rect x='1' y='1' width='62' height='62' rx='14' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='1.5'/>" +
+      "<g transform='translate(15, 7) scale(1.12)'>" +
+      "<path d='M2 5 C5.8 5 8.5 7.8 8.5 11.5 L8.5 32.5 C8.5 36.2 5.8 39 2 39 Z' fill='#0077DC'/>" +
+      "<path d='M2 5 C5.8 5 8.5 7.8 8.5 11.5 L8.5 19.5 C4.8 19.5 2 16.8 2 13 Z' fill='#00E5B0'/>" +
+      "<path d='M11 2 H21.5 C27 2 30.5 6 30.5 11 C30.5 14.5 28.8 17.5 26 19.5 L19.5 27.5 L14 23 L20.5 15.2 C21.8 13.8 22.2 12.6 22.2 11.2 C22.2 9.4 21 8.2 19 8.2 H15.5 C12.8 8.2 11 5.8 11 2 Z' fill='#0077DC'/>" +
+      "<path d='M21.5 2 C25.5 2 28.5 4.5 30 8.2 L22.2 8.2 C21 6.2 20 4.2 21.5 2 Z' fill='#1890FF'/>" +
+      "<path d='M16.5 17.5 L26.5 27.5 C29.2 30.2 30 34 28.5 37.5 L20.5 37.5 L20.5 31.2 C21.8 31.2 22.5 30.2 21.4 29 L13 20.5 C11.8 19.4 12.2 17.8 13.8 17.2 Z' fill='#00E5B0'/>" +
+      "<path d='M11 42 H22.5 C27 42 30.2 39 30.2 35.2 L21 35.2 H15.5 C12.8 35.2 11 38.2 11 42 Z' fill='#0077DC'/>" +
+      "<path d='M21.5 35.2 H30.2 C30.2 39 27.8 41.5 24.5 42 Z' fill='#00B8D9'/>" +
+      "</g></svg>";
+    const yukkiSvg = "<svg xmlns='" + ns + "' viewBox='0 0 64 64'>" +
         "<defs><clipPath id='yc'><circle cx='32' cy='32' r='25'/></clipPath></defs>" +
         "<rect width='64' height='64' rx='14' fill='#F4485E'/>" +
         "<circle cx='32' cy='32' r='25' fill='#FFFFFF'/>" +
