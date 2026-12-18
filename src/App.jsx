@@ -301,6 +301,37 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     return getSavedTheme();
   });
   const THEME = isDark ? DARK_THEME : LIGHT_THEME;
+  useEffect(() => {
+    try {
+      const ns = "http:/" + "/www.w3.org/2000/svg";
+      const ftpSvg = "<svg xmlns='" + ns + "' viewBox='0 0 64 64'>" +
+        "<circle cx='32' cy='32' r='30' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='2'/>" +
+        "<g transform='translate(15, 13) scale(0.88)'>" +
+        "<path d='M3 4 C7.5 4 11 7.5 11 12 L11 32 C11 36.5 7.5 40 3 40 Z' fill='#0077DC'/>" +
+        "<path d='M3 4 C7.5 4 11 7.5 11 12 L11 21 C6.5 21 3 17.5 3 13 Z' fill='#00E5B0'/>" +
+        "<path d='M13 2 H27 C34 2 39 7 39 13 C39 17 37 20.5 33.5 22.5 L25 32 L18 26.5 L26 17.5 C27.5 15.8 28 14.5 28 13 C28 11 26.5 9.5 24 9.5 H19 C15.5 9.5 13 6.5 13 2 Z' fill='#0077DC'/>" +
+        "<path d='M27 2 C32 2 36 5 38 9.5 L28 9.5 C26.5 7 25 4.5 27 2 Z' fill='#1890FF'/>" +
+        "<path d='M21 19 L34 31 C37.5 34.2 38.5 38.5 36.5 42 L26 42 L26 34.5 C27.5 34.5 28.5 33.5 27.2 32 L16.5 22.5 C15.2 21.2 15.5 19.2 17.5 18.5 Z' fill='#00E5B0'/>" +
+        "<path d='M13 42 H29 C34.5 42 38.5 38.5 38.5 34 L27 34 H19 C15.5 34 13 37.5 13 42 Z' fill='#0077DC'/>" +
+        "<path d='M28 34 H38.5 C38.5 38.5 35.5 41.5 31.5 42 Z' fill='#00B8D9'/>" +
+        "</g></svg>";
+      const yukkiSvg = "<svg xmlns='" + ns + "' viewBox='0 0 64 64'>" +
+        "<defs><clipPath id='yc'><circle cx='32' cy='32' r='25'/></clipPath></defs>" +
+        "<rect width='64' height='64' rx='14' fill='#F4485E'/>" +
+        "<circle cx='32' cy='32' r='25' fill='#FFFFFF'/>" +
+        "<g clip-path='url(#yc)'>" +
+        "<rect x='13' y='16' width='8.5' height='32' rx='2' fill='#F4485E'/>" +
+        "<rect x='20' y='28.5' width='9.5' height='7' fill='#F4485E'/>" +
+        "<circle cx='42.5' cy='32' r='16' fill='#F4485E'/>" +
+        "<circle cx='42.5' cy='32' r='7.8' fill='#FFFFFF'/>" +
+        "</g></svg>";
+      const svg = BRAND.key === "ftp" ? ftpSvg : yukkiSvg;
+      let link = document.querySelector("link[rel*='icon']");
+      if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+      link.type = "image/svg+xml";
+      link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+    } catch {}
+  }, []);
   const handleThemeChange = (nextDark) => {
     setIsDark(nextDark);
     try { localStorage.setItem(P + 'theme', nextDark ? 'dark' : 'light'); } catch {}
