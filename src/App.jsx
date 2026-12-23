@@ -153,9 +153,9 @@ const DEFAULT_HEADER_INFO = 'Здесь вы можете разместить �
 const NEW_BADGE_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
 const GRID_COLS_CLASSES = {
-  6: 'grid grid-cols-1 gap-2 min-[2000px]:gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6',
   7: 'grid grid-cols-1 gap-2 min-[2000px]:gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-7',
   8: 'grid grid-cols-1 gap-2 min-[2000px]:gap-3 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8',
+  9: 'grid grid-cols-1 gap-2 min-[2000px]:gap-3 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-9',
 };
 
 function normalizeText(text) {
@@ -496,7 +496,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
   const DEFAULT_ONBOARDING_ITEMS = [
     { id: 'copy', icon: 'copy', title: 'Быстрое копирование', text: 'нажмите на любую карточку — готовый текст сразу скопируется.' },
     { id: 'theme', icon: 'theme', title: 'Смена темы', text: 'переключатель ☀️ / 🌙 меняет светлую и тёмную тему.' },
-    { id: 'grid', icon: 'grid', title: 'Сетка (6 | 7 | 8)', text: 'переключатель меняет число ячеек по горизонтали.' },
+    { id: 'grid', icon: 'grid', title: 'Сетка (7 | 8 | 9)', text: 'переключатель меняет число ячеек по горизонтали.' },
     { id: 'compact', icon: 'compact', title: 'Режим «Компактно»', text: 'скрывает текст ответов, оставляя только заголовки.' },
     { id: 'fav', icon: 'fav', title: 'Избранное', text: 'звёздочка закрепляет шаблоны вверху (количество не ограничено).' },
     { id: 'freq', icon: 'freq', title: 'Часто используемые', text: 'до 7 самых частых шаблонов поднимаются вверх (сброс кнопкой 🔥).' },
@@ -715,11 +715,11 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
   useEffect(() => { try { localStorage.setItem(P + 'usage_v1', JSON.stringify(usageCounts)); } catch {} }, [usageCounts]);
 
   const [gridCols, setGridCols] = useState(() => {
-    try { const s = Number(localStorage.getItem(P + 'grid_cols')); if ([6, 7, 8].includes(s)) return s; } catch {}
-    return 7;
+    try { const s = Number(localStorage.getItem(P + 'grid_cols')); if ([7, 8, 9].includes(s)) return s; } catch {}
+    return 8;
   });
   const handleChangeGridCols = (cols) => {
-    if (![6, 7, 8].includes(cols)) return;
+    if (![7, 8, 9].includes(cols)) return;
     setGridCols(cols);
     try { localStorage.setItem(P + 'grid_cols', String(cols)); } catch {}
   };
@@ -2179,10 +2179,10 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
 
             {(<button type="button" data-canvas-id="header-suggest-btn" onClick={() => setIsSuggestOpen(true)} className="inline-flex h-[42px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors hover:opacity-85" style={{ backgroundColor: suggestSentToast ? THEME.primary : THEME.card, borderColor: suggestSentToast ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)'), color: suggestSentToast ? THEME.primaryFg : THEME.fg }}><MessageSquarePlus className="h-4 w-4 shrink-0" style={{ color: suggestSentToast ? THEME.primaryFg : THEME.primary }} /><span>{suggestSentToast ? '✓ Отправлено!' : 'Предложения'}</span></button>)}
 
-            {activeTab !== 'cancellations' && (
             <div
               data-canvas-id="grid-cols-switcher"
-              className="inline-flex h-[42px] items-center gap-1 rounded-xl border p-1"
+              aria-disabled={activeTab === 'cancellations'}
+              className={"inline-flex h-[42px] items-center gap-1 rounded-xl border p-1 transition-opacity " + (activeTab === 'cancellations' ? "opacity-40 pointer-events-none select-none grayscale" : "")}
               style={{
                 backgroundColor: THEME.lane,
                 borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)',
@@ -2195,13 +2195,14 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
               >
                 Сетка:
               </span>
-              {[6, 7, 8].map((cols) => {
-                const active = gridCols === cols;
+              {[7, 8, 9].map((cols) => {
+                const active = gridCols === cols && activeTab !== 'cancellations';
                 return (
                   <button
                     key={cols}
                     type="button"
-                    data-canvas-id={`grid-cols-btn-${cols}`}
+                    disabled={activeTab === 'cancellations'}
+                    data-canvas-id={"grid-cols-btn-" + cols}
                     onClick={() => handleChangeGridCols(cols)}
                     className="inline-flex h-full items-center justify-center rounded-lg px-2.5 text-xs font-bold transition-colors"
                     style={{
@@ -2209,13 +2210,11 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                       color: active ? THEME.primaryFg : THEME.fg,
                     }}
                   >
-                    <span data-canvas-id={`grid-cols-btn-text-${cols}`}>{cols}</span>
+                    <span data-canvas-id={"grid-cols-btn-text-" + cols}>{cols}</span>
                   </button>
                 );
               })}
             </div>
-
-            )}
 
             <div
               data-canvas-id="theme-switcher"
@@ -2936,9 +2935,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
               const isExpanded = Boolean(expandedIds[item.id]);
               const displayBody = formatTextForCopy(item.body).replace(/^\s*\[\~robot1c\]\s*/i, '');
          const isUltraWide = typeof window !== 'undefined' && window.innerWidth >= 2000;
-const maxChars = isUltraWide
-  ? (gridCols >= 8 ? 115 : gridCols === 7 ? 135 : 165)
-  : (gridCols >= 8 ? 52 : gridCols === 7 ? 64 : 85);
+const maxChars = isUltraWide ? (gridCols >= 9 ? 100 : gridCols === 8 ? 115 : 135) : (gridCols >= 9 ? 44 : gridCols === 8 ? 52 : 64);
 const maxLines = isUltraWide ? 3 : 2;
 const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').length > maxLines;
               const colorObj = item.color ? TEMPLATE_COLORS.find((c) => c.id === item.color) : null;
@@ -3028,7 +3025,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                         {isSortMode && (
                           <GripVertical className="h-4 w-4 shrink-0 opacity-60" style={{ color: cardBodyColor }} />
                         )}
-                        <AutoFitTitle canvasId={"macro-card-"+item.id+"-title"} text={item.title} query={searchQuery} renderHighlighted={renderHighlighted} gridCols={gridCols} className={(gridCols >= 7 ? "text-[13.5px] min-[2000px]:text-[15.5px]" : "text-[15px] min-[2000px]:text-[17px]") + " font-bold leading-snug"} style={{ color: cardTitleColor }} />
+                        <AutoFitTitle canvasId={"macro-card-"+item.id+"-title"} text={item.title} query={searchQuery} renderHighlighted={renderHighlighted} gridCols={gridCols} className={(gridCols >= 9 ? "text-[13px] min-[2000px]:text-[15px]" : "text-[13.5px] min-[2000px]:text-[15.5px]") + " font-bold leading-snug"} style={{ color: cardTitleColor }} />
                       </div>
 
                       {isBulkMode ? (
@@ -3259,9 +3256,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                   const isExpanded = Boolean(expandedIds[item.id]);
                   const displayBody = formatTextForCopy(item.body).replace(/^\s*\[\~robot1c\]\s*/i, '');
          const isUltraWide = typeof window !== 'undefined' && window.innerWidth >= 2000;
-const maxChars = isUltraWide
-  ? (gridCols >= 8 ? 115 : gridCols === 7 ? 135 : 165)
-  : (gridCols >= 8 ? 52 : gridCols === 7 ? 64 : 85);
+const maxChars = isUltraWide ? (gridCols >= 9 ? 100 : gridCols === 8 ? 115 : 135) : (gridCols >= 9 ? 44 : gridCols === 8 ? 52 : 64);
 const maxLines = isUltraWide ? 3 : 2;
 const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').length > maxLines;
                   const colorObj = item.color ? TEMPLATE_COLORS.find((c) => c.id === item.color) : null;
@@ -3351,7 +3346,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                             {isSortMode && (
                               <GripVertical className="h-4 w-4 shrink-0 opacity-60" style={{ color: cardBodyColor }} />
                             )}
-                            <AutoFitTitle canvasId={"nonres-card-"+item.id+"-title"} text={item.title} query={nonresSearchQuery} renderHighlighted={renderHighlighted} gridCols={gridCols} className={(gridCols >= 7 ? "text-[13.5px] min-[2000px]:text-[15.5px]" : "text-[15px] min-[2000px]:text-[17px]") + " font-bold leading-snug"} style={{ color: cardTitleColor }} />
+                            <AutoFitTitle canvasId={"nonres-card-"+item.id+"-title"} text={item.title} query={nonresSearchQuery} renderHighlighted={renderHighlighted} gridCols={gridCols} className={(gridCols >= 9 ? "text-[13px] min-[2000px]:text-[15px]" : "text-[13.5px] min-[2000px]:text-[15.5px]") + " font-bold leading-snug"} style={{ color: cardTitleColor }} />
                           </div>
 
                           {isBulkMode ? (
@@ -3582,9 +3577,7 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
                   const isExpanded = Boolean(expandedIds[item.id]);
                   const displayBody = formatTextForCopy(item.body).replace(/^\s*\[\~robot1c\]\s*/i, '');
          const isUltraWide = typeof window !== 'undefined' && window.innerWidth >= 2000;
-const maxChars = isUltraWide
-  ? (gridCols >= 8 ? 115 : gridCols === 7 ? 135 : 165)
-  : (gridCols >= 8 ? 52 : gridCols === 7 ? 64 : 85);
+const maxChars = isUltraWide ? (gridCols >= 9 ? 100 : gridCols === 8 ? 115 : 135) : (gridCols >= 9 ? 44 : gridCols === 8 ? 52 : 64);
 const maxLines = isUltraWide ? 3 : 2;
 const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').length > maxLines;
                   const colorObj = item.color ? TEMPLATE_COLORS.find((c) => c.id === item.color) : null;
@@ -3674,7 +3667,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                             {isSortMode && (
                               <GripVertical className="h-4 w-4 shrink-0 opacity-60" style={{ color: cardBodyColor }} />
                             )}
-                            <AutoFitTitle canvasId={"lite-card-"+item.id+"-title"} text={item.title} query={liteSearchQuery} renderHighlighted={renderHighlighted} gridCols={gridCols} className={(gridCols >= 7 ? "text-[13.5px] min-[2000px]:text-[15.5px]" : "text-[15px] min-[2000px]:text-[17px]") + " font-bold leading-snug"} style={{ color: cardTitleColor }} />
+                            <AutoFitTitle canvasId={"lite-card-"+item.id+"-title"} text={item.title} query={liteSearchQuery} renderHighlighted={renderHighlighted} gridCols={gridCols} className={(gridCols >= 9 ? "text-[13px] min-[2000px]:text-[15px]" : "text-[13.5px] min-[2000px]:text-[15.5px]") + " font-bold leading-snug"} style={{ color: cardTitleColor }} />
                           </div>
 
                           {isBulkMode ? (
@@ -6882,7 +6875,7 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
                             <button type="button" onClick={() => handleThemeChange(true)} className="rounded-md p-1 transition-all" style={{ backgroundColor: isDark ? "#334155" : "transparent", color: isDark ? "#FDE047" : "#475569" }}><Moon className="h-3.5 w-3.5" /></button>
                           </div>
                         ) : item.icon === "grid" ? (
-                          <div className="mt-0.5 inline-flex h-7 shrink-0 items-center rounded-lg border px-1.5 text-[11px] font-bold" style={{ backgroundColor: THEME.lane, color: THEME.primary }}>6|7|8</div>
+                          <div className="mt-0.5 inline-flex h-7 shrink-0 items-center rounded-lg border px-1.5 text-[11px] font-bold" style={{ backgroundColor: THEME.lane, color: THEME.primary }}>7|8|9</div>
                         ) : item.icon === "compact" ? (
                           <button type="button" onClick={() => setIsCompactMode((p) => !p)} className="mt-0.5 inline-flex h-7 shrink-0 items-center rounded-lg border px-2" style={{ backgroundColor: isCompactMode ? THEME.primary : THEME.card, color: isCompactMode ? THEME.primaryFg : THEME.fg }}>
                             {isCompactMode ? <LayoutGrid className="h-3.5 w-3.5" /> : <Rows3 className="h-3.5 w-3.5" />}
