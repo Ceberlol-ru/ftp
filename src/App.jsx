@@ -1958,7 +1958,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
 <div data-canvas-id="main-container" className="mx-auto w-full max-w-[2480px]">
         <div
           data-canvas-id="sticky-top-wrapper"
-          className={showTabsTour?'sticky top-0 z-[65] pt-3 pb-1':'sticky top-0 z-30 pt-3 pb-1'}
+          className="sticky top-0 z-30 pt-3 pb-1"
           style={{ backgroundColor: THEME.bg }}
         >
         <header
@@ -1966,7 +1966,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
           className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
         >
           <div data-canvas-id="header-title-group" className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div data-canvas-id="header-tabs-spotlight" className={showTabsTour ? "relative z-[70] inline-flex flex-wrap items-center gap-2 rounded-2xl p-1.5 -m-1.5" : "inline-flex flex-wrap items-center gap-2"} style={showTabsTour ? { backgroundColor: THEME.bg } : undefined}>
+            <div data-canvas-id="header-tabs-spotlight" className={showTabsTour ? "relative z-[70] inline-flex flex-wrap items-center gap-2" : "inline-flex flex-wrap items-center gap-2"}>
             <div
               data-canvas-id="templates-tab-toggle"
               className="inline-flex h-[46px] items-center gap-1 rounded-xl border p-1"
