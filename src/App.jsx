@@ -446,7 +446,7 @@ const DEFAULT_CANCEL_REASONS = [
 ];
 
 function App({ data, updateItem, deleteItem, insertItem, followLink }) {
-  const P = BRAND.storagePrefix + (IS_TEST ? 'test_' : '');
+  const P = BRAND.storagePrefix;
   const [isDark, setIsDark] = useState(() => {
     try {
       const saved = localStorage.getItem(P + 'theme');
@@ -992,7 +992,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
 
   const handleResetTabsTourAll = () => {
     try { localStorage.removeItem(P + "tabs_tour_seen_v1"); } catch {}
-    if (!IS_TEST && sheetRange) {
+    if (sheetRange) {
       const now = Date.now();
       const payload = TOUR_RESET_PREFIX + String(now);
       if (tourResetRowIndex !== null && updateItem) updateItem(sheetRange.index_, tourResetRowIndex, [payload]);
@@ -1005,7 +1005,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
   useEffect(() => {
     if (!rows || rows.length === 0) {
       try {
-        if (IS_TEST && !localStorage.getItem(P + "tabs_tour_seen_v1")) {
+        if (!localStorage.getItem(P + "tabs_tour_seen_v1")) {
           setShowTabsTour(true);
           return;
         }
@@ -1018,7 +1018,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     }
     try {
       const tourSeenAt = Number(localStorage.getItem(P + "tabs_tour_seen_v1")) || 0;
-      if (IS_TEST && (!tourSeenAt || tourResetAt > tourSeenAt)) {
+      if (!tourSeenAt || tourResetAt > tourSeenAt) {
         setShowTabsTour(true);
         return;
       }
@@ -1034,7 +1034,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
   }, [rows, tourResetAt, onboardingResetAt, showTabsTour]);
 
   const flushStatsToSheet = () => {
-    if (!sheetRange || IS_TEST) return;
+    if (!sheetRange) return;
     const pending = pendingStatsRef.current;
     const hasCopies = Object.keys(pending.copies).length > 0;
     if (!hasCopies && pending.visitLogged) return;
@@ -1977,7 +1977,6 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
             </div>
             <div className={showTabsTour ? "inline-flex items-center gap-2 pointer-events-none opacity-25" : "inline-flex items-center gap-2"}>
 
-            {IS_TEST && (<span className="rounded-md px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider" style={{ backgroundColor: "#F59E0B", color: "#FFFFFF" }}>TEST</span>)}
             <span
               data-canvas-id="header-title-brand"
               className="text-xl font-bold tracking-[-0.02em] sm:text-2xl"
@@ -2065,8 +2064,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                   <span>Статистика</span>
                 </button>
 
-                {IS_TEST && (
-                  <button
+                <button
                     type="button"
                     data-canvas-id="admin-reset-tour-btn"
                     onClick={handleResetTabsTourAll}
@@ -2081,7 +2079,6 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                     <Sparkles className="h-3.5 w-3.5" style={{ color: tourResetNotice ? THEME.primaryFg : THEME.primary }} />
                     <span>{tourResetNotice ? "Обучение сброшено!" : "Сброс обучения"}</span>
                   </button>
-                )}
                 <button
                   type="button"
                   data-canvas-id="admin-bulk-mode-btn"
