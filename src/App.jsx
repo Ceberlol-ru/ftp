@@ -2081,103 +2081,11 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
 
           <div
             data-canvas-id="header-controls"
-            className={showTabsTour ? "flex flex-wrap items-center gap-2 pointer-events-none" : "flex flex-wrap items-center gap-2"}
+            className={showTabsTour ? "flex flex-wrap items-center gap-1.5 pointer-events-none" : "flex flex-wrap items-center gap-1.5"}
           >
             {canEdit && isAdminUnlocked && (
               <>
-                <button
-                  type="button"
-                  data-canvas-id="admin-exit-badge"
-                  onClick={() => { setIsAdminUnlocked(false); setIsSortMode(false); setIsBulkMode(false); }}
-                  title="Выйти из режима администратора"
-                  className="inline-flex items-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-extrabold tracking-wider transition-opacity hover:opacity-80"
-                  style={{
-                    backgroundColor: isDark ? "rgba(251, 113, 133, 0.16)" : "rgba(244, 72, 94, 0.12)",
-                    borderColor: THEME.primary,
-                    color: THEME.primary,
-                  }}
-                >
-                  <span>ADMIN</span>
-                  <X className="h-3.5 w-3.5" />
-                </button>
-
-                <button
-                  type="button"
-                  data-canvas-id="admin-stats-btn"
-                  onClick={() => { flushStatsToSheet(); setIsStatsModalOpen(true); }}
-                  className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors hover:opacity-85"
-                  style={{ backgroundColor: THEME.card, borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)', color: THEME.fg }}
-                >
-                  <BarChart3 className="h-3.5 w-3.5" style={{ color: THEME.primary }} />
-                  <span>Статистика</span>
-                </button>
-
-                <button
-                    type="button"
-                    data-canvas-id="admin-reset-tour-btn"
-                    onClick={handleResetTabsTourAll}
-                    title="Запустить интерактивное обучение по вкладкам заново"
-                    className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors hover:opacity-85"
-                    style={{
-                      backgroundColor: tourResetNotice ? THEME.primary : THEME.card,
-                      borderColor: tourResetNotice ? THEME.primary : (isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 23, 42, 0.12)"),
-                      color: tourResetNotice ? THEME.primaryFg : THEME.fg,
-                    }}
-                  >
-                    <Sparkles className="h-3.5 w-3.5" style={{ color: tourResetNotice ? THEME.primaryFg : THEME.primary }} />
-                    <span>{tourResetNotice ? "Обучение сброшено!" : "Сброс обучения"}</span>
-                  </button>
-
-                {(<button type="button" data-canvas-id="admin-suggestions-btn" onClick={() => setIsAdminSuggestOpen(true)} className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors hover:opacity-85" style={{ backgroundColor: THEME.card, borderColor: unreadSuggestionsCount > 0 ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)'), color: THEME.fg }}><MessageSquarePlus className="h-3.5 w-3.5" style={{ color: THEME.primary }} /><span>Входящие идеи</span>{unreadSuggestionsCount > 0 && (<span className="rounded-full px-1.5 py-0.5 text-[10px] font-extrabold" style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}>{unreadSuggestionsCount}</span>)}</button>)}
-                <button
-                  type="button"
-                  data-canvas-id="admin-bulk-mode-btn"
-                  onClick={() => {
-                    setIsBulkMode((prev) => {
-                      const next = !prev;
-                      if (next) setIsSortMode(false);
-                      return next;
-                    });
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors"
-                  style={{
-                    backgroundColor: isBulkMode ? THEME.primary : THEME.card,
-                    borderColor: isBulkMode ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)'),
-                    color: isBulkMode ? '#FFFFFF' : THEME.fg,
-                  }}
-                >
-                  <Check className="h-3.5 w-3.5" />
-                  <span data-canvas-id="admin-bulk-mode-text">Массово</span>
-                </button>
-
-                <button
-                  type="button"
-                  data-canvas-id="sort-mode-toggle-btn"
-                  onClick={() => {
-                    setIsSortMode((prev) => {
-                      const next = !prev;
-                      if (next) setIsBulkMode(false);
-                      return next;
-                    });
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors"
-                  style={{
-                    backgroundColor: isSortMode ? THEME.primary : THEME.card,
-                    borderColor: isSortMode ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)'),
-                    color: isSortMode ? '#FFFFFF' : THEME.fg,
-                  }}
-                >
-                  <GripVertical className="h-3.5 w-3.5" />
-                  <span data-canvas-id="sort-mode-toggle-text">
-                    {isSortMode ? 'Готово (сортировка)' : 'Режим сортировки'}
-                  </span>
-                </button>
-
-                
-              </>
-            )}
-
-            {(<button type="button" data-canvas-id="header-suggest-btn" onClick={() => setIsSuggestOpen(true)} className="inline-flex h-[42px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors hover:opacity-85" style={{ backgroundColor: suggestSentToast ? THEME.primary : THEME.card, borderColor: suggestSentToast ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)'), color: suggestSentToast ? THEME.primaryFg : THEME.fg }}><MessageSquarePlus className="h-4 w-4 shrink-0" style={{ color: suggestSentToast ? THEME.primaryFg : THEME.primary }} /><span>{suggestSentToast ? '✓ Отправлено!' : 'Предложения'}</span></button>)}
+                <button type="button" data-canvas-id="admin-exit-badge" onClick={() => { setIsAdminUnlocked(false); setIsSortMode(false); setIsBulkMode(false); }} title="Выйти из режима администратора" className="inline-flex items-center gap-1 px-1 py-1 text-[11px] font-extrabold tracking-wider transition-opacity hover:opacity-75" style={{ color: THEME.primary }}><span>ADMIN</span><span className="inline-flex h-4 w-4 items-center justify-center rounded-full border" style={{ borderColor: isDark ? "rgba(148, 163, 184, 0.5)" : "#94A3B8", color: isDark ? "#CBD5E1" : "#64748B" }}><X className="h-2.5 w-2.5" /></span></button><button type="button" data-canvas-id="admin-stats-btn" onClick={() => { flushStatsToSheet(); setIsStatsModalOpen(true); }} className="inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-bold transition-colors hover:opacity-85" style={{ backgroundColor: THEME.card, borderColor: isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 23, 42, 0.12)", color: THEME.fg }}><BarChart3 className="h-3 w-3" style={{ color: THEME.primary }} /><span>Статистика</span></button><button type="button" data-canvas-id="admin-reset-tour-btn" onClick={handleResetTabsTourAll} title="Запустить интерактивное обучение по вкладкам заново" className="inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-bold transition-colors hover:opacity-85" style={{ backgroundColor: tourResetNotice ? THEME.primary : THEME.card, borderColor: tourResetNotice ? THEME.primary : (isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 23, 42, 0.12)"), color: tourResetNotice ? THEME.primaryFg : THEME.fg }}><Sparkles className="h-3 w-3" style={{ color: tourResetNotice ? THEME.primaryFg : THEME.primary }} /><span>{tourResetNotice ? "Сброшено!" : "Сброс обучения"}</span></button><button type="button" data-canvas-id="admin-suggestions-btn" onClick={() => setIsAdminSuggestOpen(true)} className="inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-bold transition-colors hover:opacity-85" style={{ backgroundColor: THEME.card, borderColor: unreadSuggestionsCount > 0 ? THEME.primary : (isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 23, 42, 0.12)"), color: THEME.fg }}><MessageSquarePlus className="h-3 w-3" style={{ color: THEME.primary }} /><span>Идеи</span>{unreadSuggestionsCount > 0 && (<span className="rounded-full px-1 py-0.2 text-[10px] font-extrabold" style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}>{unreadSuggestionsCount}</span>)}</button><button type="button" data-canvas-id="admin-bulk-mode-btn" onClick={() => { setIsBulkMode((prev) => { const next = !prev; if (next) setIsSortMode(false); return next; }); }} className="inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-bold transition-colors" style={{ backgroundColor: isBulkMode ? THEME.primary : THEME.card, borderColor: isBulkMode ? THEME.primary : (isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 23, 42, 0.12)"), color: isBulkMode ? "#FFFFFF" : THEME.fg }}><Check className="h-3 w-3" /><span data-canvas-id="admin-bulk-mode-text">Выбрать</span></button><button type="button" data-canvas-id="sort-mode-toggle-btn" onClick={() => { setIsSortMode((prev) => { const next = !prev; if (next) setIsBulkMode(false); return next; }); }} className="inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-bold transition-colors" style={{ backgroundColor: isSortMode ? THEME.primary : THEME.card, borderColor: isSortMode ? THEME.primary : (isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 23, 42, 0.12)"), color: isSortMode ? "#FFFFFF" : THEME.fg }}><GripVertical className="h-3 w-3" /><span data-canvas-id="sort-mode-toggle-text">{isSortMode ? "Готово" : "Сортировка"}</span></button></>)}{(<button type="button" data-canvas-id="header-suggest-btn" onClick={() => setIsSuggestOpen(true)} className="inline-flex h-[42px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors hover:opacity-85" style={{ backgroundColor: suggestSentToast ? THEME.primary : THEME.card, borderColor: suggestSentToast ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)'), color: suggestSentToast ? THEME.primaryFg : THEME.fg }}><MessageSquarePlus className="h-4 w-4 shrink-0" style={{ color: suggestSentToast ? THEME.primaryFg : THEME.primary }} /><span>{suggestSentToast ? '✓ Отправлено!' : 'Предложения'}</span></button>)}
 
             <div
               data-canvas-id="grid-cols-switcher"
