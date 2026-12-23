@@ -1917,7 +1917,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
           data-canvas-id="header-bar"
           className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
         >
-          <div data-canvas-id="header-title-group" className={"flex flex-wrap items-center gap-2 sm:gap-3 " + (showTabsTour ? "relative z-[70] rounded-2xl p-1.5 -m-1.5 ring-2 shadow-2xl" : "")} style={showTabsTour ? { backgroundColor: THEME.bg, "--tw-ring-color": THEME.primary } : undefined}>
+          <div data-canvas-id="header-title-group" className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div data-canvas-id="header-tabs-spotlight" className={showTabsTour ? "relative z-[70] inline-flex flex-wrap items-center gap-2 rounded-2xl p-1.5 -m-1.5 ring-2 shadow-2xl" : "inline-flex flex-wrap items-center gap-2"} style={showTabsTour ? { backgroundColor: THEME.bg, "--tw-ring-color": THEME.primary } : undefined}>
             <div
               data-canvas-id="templates-tab-toggle"
               className="inline-flex items-stretch rounded-xl border p-1"
@@ -1972,6 +1973,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
             >
               <span data-canvas-id="tab-cancellations-text">Расшифровка отмен</span>
             </button>
+            </div>
+            <div className={showTabsTour ? "inline-flex items-center gap-2 pointer-events-none opacity-25" : "inline-flex items-center gap-2"}>
 
             {IS_TEST && (<span className="rounded-md px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider" style={{ backgroundColor: "#F59E0B", color: "#FFFFFF" }}>TEST</span>)}
             <span
@@ -1993,6 +1996,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
               )}
               <Info className="relative h-5 w-5" />
             </button>
+            </div>
           </div>
 
           {updateBannerVisible ? (
