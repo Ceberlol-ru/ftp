@@ -1966,7 +1966,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
           className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
         >
           <div data-canvas-id="header-title-group" className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div data-canvas-id="header-tabs-spotlight" className={showTabsTour ? "relative z-[70] inline-flex flex-wrap items-center gap-2 rounded-2xl p-1.5 -m-1.5 ring-2 shadow-2xl" : "inline-flex flex-wrap items-center gap-2"} style={showTabsTour ? { backgroundColor: THEME.bg, "--tw-ring-color": THEME.primary } : undefined}>
+            <div data-canvas-id="header-tabs-spotlight" className={showTabsTour ? "relative z-[70] inline-flex flex-wrap items-center gap-2 rounded-2xl p-1.5 -m-1.5" : "inline-flex flex-wrap items-center gap-2"} style={showTabsTour ? { backgroundColor: THEME.bg } : undefined}>
             <div
               data-canvas-id="templates-tab-toggle"
               className="inline-flex h-[46px] items-center gap-1 rounded-xl border p-1"
