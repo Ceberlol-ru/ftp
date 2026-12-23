@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { Search, Copy, Check, Pencil, Trash2, Plus, X, Tag, Sun, Moon, Info, GripVertical, Rows3, LayoutGrid, Star, Flame, Settings, Sparkles, BarChart3, RefreshCw } from 'lucide-react';
+import { Search, Copy, Check, Pencil, Trash2, Plus, X, Tag, Sun, Moon, Info, GripVertical, Rows3, LayoutGrid, Star, Flame, Settings, Sparkles, BarChart3, RefreshCw, MessageSquarePlus } from 'lucide-react';
 
 function detectBrand() {
   const base = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '';
@@ -148,6 +148,7 @@ const NONRES_PREFIX = '__NONRESIDENT_TEMPLATES__:';
 const LITE_PREFIX = '__YKKY_LITE_TEMPLATES__:';
 const STATS_PREFIX = '__USAGE_STATS__:';
 const TOUR_RESET_PREFIX = '__TABS_TOUR_RESET__:';
+const SUGGESTIONS_PREFIX = '__USER_SUGGESTIONS__:';
 const DEFAULT_HEADER_INFO = 'Здесь вы можете разместить важную памятку или регламент работы с шаблонами для сотрудников.';
 const NEW_BADGE_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -516,6 +517,12 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
   const [onboardingCacheNotice, setOnboardingCacheNotice] = useState(false);
   const [pendingResetAt, setPendingResetAt] = useState(0);
   const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
+  const [isSuggestOpen, setIsSuggestOpen] = useState(false);
+  const [suggestSubject, setSuggestSubject] = useState('');
+  const [suggestAuthor, setSuggestAuthor] = useState('');
+  const [suggestText, setSuggestText] = useState('');
+  const [suggestSentToast, setSuggestSentToast] = useState(false);
+  const [isAdminSuggestOpen, setIsAdminSuggestOpen] = useState(false);
   const pendingStatsRef = useRef({ copies: {}, visitLogged: false });
 
   const openOnboardingManual = () => {
@@ -768,6 +775,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     statsRowIndex,
     tourResetAt,
     tourResetRowIndex,
+    suggestionsList,
+    suggestionsRowIndex,
   } = useMemo(() => {
     const parsed = [];
     const blockList = [];
@@ -793,6 +802,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     let foundStatsRowIndex = null;
     let foundTourResetAt = 0;
     let foundTourResetRowIndex = null;
+    let foundSuggestions = [];
+    let foundSuggestionsRowIndex = null;
 
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
@@ -826,6 +837,9 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
         } catch {
           foundCancelReasons = DEFAULT_CANCEL_REASONS;
         }
+      } else if (cell.startsWith(SUGGESTIONS_PREFIX)) {
+        foundSuggestionsRowIndex = r.index_;
+        try { const arr = JSON.parse(cell.slice(SUGGESTIONS_PREFIX.length)); if (Array.isArray(arr)) foundSuggestions = arr; } catch {}
       } else if (cell.startsWith(TOUR_RESET_PREFIX)) {
         foundTourResetRowIndex = r.index_;
         foundTourResetAt = Number(cell.slice(TOUR_RESET_PREFIX.length)) || 0;
@@ -883,7 +897,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
       const isSysCell = (v) => typeof v === 'string' && (
         v.startsWith(META_PREFIX) || v.startsWith(INFO_PREFIX) || v.startsWith(TAG_COLORS_PREFIX) ||
         v.startsWith(CANCEL_PREFIX) || v.startsWith(NONRES_PREFIX) || v.startsWith(LITE_PREFIX) ||
-        v.startsWith(STATS_PREFIX) || v.startsWith(TOUR_RESET_PREFIX)
+        v.startsWith(STATS_PREFIX) || v.startsWith(TOUR_RESET_PREFIX) || v.startsWith(SUGGESTIONS_PREFIX)
       );
       if (isSysCell(hRow[0]) || isSysCell(bRow[0])) {
         continue;
@@ -961,6 +975,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
       statsRowIndex: foundStatsRowIndex,
       tourResetAt: foundTourResetAt,
       tourResetRowIndex: foundTourResetRowIndex,
+      suggestionsList: foundSuggestions,
+      suggestionsRowIndex: foundSuggestionsRowIndex,
     };
   }, [rows]);
 
@@ -991,6 +1007,25 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
       finishTabsTour();
     }
   }, [activeTab, showTabsTour]);
+
+  const persistSuggestions = (nextList) => {
+    if (!sheetRange) return;
+    const payload = SUGGESTIONS_PREFIX + JSON.stringify(nextList);
+    if (suggestionsRowIndex !== null && updateItem) updateItem(sheetRange.index_, suggestionsRowIndex, [payload]);
+    else if (insertItem) insertItem(sheetRange.index_, undefined, [payload]);
+  };
+  const handleSubmitSuggestion = (e) => {
+    e.preventDefault();
+    const cleanText = suggestText.trim();
+    if (!cleanText) return;
+    const entry = { id: "sug-" + Date.now(), subject: suggestSubject.trim(), author: suggestAuthor.trim(), text: cleanText, createdAt: Date.now(), read: false };
+    persistSuggestions([entry, ...suggestionsList]);
+    setSuggestSubject(''); setSuggestText(''); setSuggestAuthor('');
+    setIsSuggestOpen(false);
+    setSuggestSentToast(true);
+    setTimeout(() => setSuggestSentToast(false), 3500);
+  };
+  const unreadSuggestionsCount = suggestionsList.filter((s) => !s.read).length;
 
   const handleResetTabsTourAll = () => {
     try { localStorage.removeItem(P + "tabs_tour_seen_v1"); } catch {}
@@ -2092,6 +2127,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                     <Sparkles className="h-3.5 w-3.5" style={{ color: tourResetNotice ? THEME.primaryFg : THEME.primary }} />
                     <span>{tourResetNotice ? "Обучение сброшено!" : "Сброс обучения"}</span>
                   </button>
+
+                {IS_TEST && (<button type="button" data-canvas-id="admin-suggestions-btn" onClick={() => setIsAdminSuggestOpen(true)} className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors hover:opacity-85" style={{ backgroundColor: THEME.card, borderColor: unreadSuggestionsCount > 0 ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)'), color: THEME.fg }}><MessageSquarePlus className="h-3.5 w-3.5" style={{ color: THEME.primary }} /><span>Входящие идеи</span>{unreadSuggestionsCount > 0 && (<span className="rounded-full px-1.5 py-0.5 text-[10px] font-extrabold" style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}>{unreadSuggestionsCount}</span>)}</button>)}
                 <button
                   type="button"
                   data-canvas-id="admin-bulk-mode-btn"
@@ -2139,6 +2176,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                 
               </>
             )}
+
+            {IS_TEST && (<button type="button" data-canvas-id="header-suggest-btn" onClick={() => setIsSuggestOpen(true)} className="inline-flex h-[42px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors hover:opacity-85" style={{ backgroundColor: suggestSentToast ? THEME.primary : THEME.card, borderColor: suggestSentToast ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)'), color: suggestSentToast ? THEME.primaryFg : THEME.fg }}><MessageSquarePlus className="h-4 w-4 shrink-0" style={{ color: suggestSentToast ? THEME.primaryFg : THEME.primary }} /><span>{suggestSentToast ? '✓ Отправлено!' : 'Предложения'}</span></button>)}
 
             {activeTab !== 'cancellations' && (
             <div
@@ -6668,6 +6707,49 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
           );
         })()}
 
+        {IS_TEST && isSuggestOpen && (
+          <div onClick={() => setIsSuggestOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
+            <form onClick={(e) => e.stopPropagation()} onSubmit={handleSubmitSuggestion} className="w-full max-w-lg rounded-2xl border p-5 shadow-2xl" style={{ backgroundColor: THEME.card, borderColor: THEME.primary, color: THEME.fg }}>
+              <div className="mb-4 flex items-center justify-between border-b pb-2.5" style={{ borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)" }}>
+                <div className="flex items-center gap-2 font-bold text-base"><MessageSquarePlus className="h-5 w-5" style={{ color: THEME.primary }} /><span>Предложения и идеи</span></div>
+                <button type="button" onClick={() => setIsSuggestOpen(false)} className="rounded-lg p-1 hover:bg-black/5"><X className="h-4 w-4" /></button>
+              </div>
+              <div className="mb-3"><label className="mb-1 block text-xs font-semibold" style={{ color: THEME.mutedText }}>Тема</label><input type="text" value={suggestSubject} onChange={(e) => setSuggestSubject(e.target.value)} placeholder="Тема" className="w-full rounded-xl border px-3 py-2 text-xs outline-none" style={{ backgroundColor: isDark ? "#0F172A" : "#FFFFFF", borderColor: isDark ? "rgba(255,255,255,0.15)" : "rgba(15,23,42,0.15)", color: THEME.fg }} /></div>
+              <div className="mb-3"><label className="mb-1 block text-xs font-semibold" style={{ color: THEME.mutedText }}>Предложение *</label><textarea required rows={5} value={suggestText} onChange={(e) => setSuggestText(e.target.value)} placeholder="Напиши свою идею для сайта, предложи новый шаблон или скорректируй действующий" className="w-full rounded-xl border p-3 text-xs outline-none" style={{ backgroundColor: isDark ? "#0F172A" : "#FFFFFF", borderColor: isDark ? "rgba(255,255,255,0.15)" : "rgba(15,23,42,0.15)", color: THEME.fg }} /></div>
+              <div className="mb-4"><label className="mb-1 block text-xs font-semibold" style={{ color: THEME.mutedText }}>От кого</label><input type="text" value={suggestAuthor} onChange={(e) => setSuggestAuthor(e.target.value)} placeholder="От кого (по желанию, для обратной связи или уточнения)" className="w-full rounded-xl border px-3 py-2 text-xs outline-none" style={{ backgroundColor: isDark ? "#0F172A" : "#FFFFFF", borderColor: isDark ? "rgba(255,255,255,0.15)" : "rgba(15,23,42,0.15)", color: THEME.fg }} /></div>
+              <div className="flex justify-end gap-2"><button type="button" onClick={() => setIsSuggestOpen(false)} className="rounded-xl border px-4 py-2 text-xs font-semibold" style={{ borderColor: isDark ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.15)" }}>Отмена</button><button type="submit" className="rounded-xl px-4 py-2 text-xs font-semibold" style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}>Отправить</button></div>
+            </form>
+          </div>
+        )}
+        {IS_TEST && isAdminSuggestOpen && isAdminUnlocked && (
+          <div onClick={() => setIsAdminSuggestOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
+            <div onClick={(e) => e.stopPropagation()} className="flex max-h-[86vh] w-full max-w-2xl flex-col rounded-2xl border p-5 shadow-2xl" style={{ backgroundColor: THEME.card, borderColor: THEME.primary, color: THEME.fg }}>
+              <div className="mb-3 flex items-center justify-between border-b pb-2.5" style={{ borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)" }}>
+                <div className="flex items-center gap-2 font-bold text-base"><MessageSquarePlus className="h-5 w-5" style={{ color: THEME.primary }} /><span>Предложения сотрудников ({suggestionsList.length})</span></div>
+                <button type="button" onClick={() => setIsAdminSuggestOpen(false)} className="rounded-lg p-1 hover:bg-black/5"><X className="h-4 w-4" /></button>
+              </div>
+              <div className="space-y-2.5 overflow-y-auto pr-1">
+                {suggestionsList.length === 0 ? (<p className="py-8 text-center text-xs" style={{ color: THEME.mutedText }}>Пока нет новых предложений от сотрудников.</p>) : suggestionsList.map((s) => (
+                  <div key={s.id} className="rounded-xl border p-3 text-xs" style={{ backgroundColor: THEME.lane, borderColor: !s.read ? THEME.primary : (isDark ? "rgba(255,255,255,0.1)" : "rgba(15,23,42,0.1)") }}>
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {s.subject && (<span className="rounded-md px-2 py-0.5 text-[11px] font-bold" style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}>{s.subject}</span>)}
+                        <span className="font-semibold">{s.author || "Анонимно"}</span>
+                        <span style={{ color: THEME.mutedText }}>• {new Date(s.createdAt).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button type="button" onClick={() => { const ta = document.createElement("textarea"); ta.value = s.text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); }} className="rounded-lg border px-2 py-1 text-[11px] font-semibold hover:opacity-80" style={{ backgroundColor: THEME.card, borderColor: isDark ? "rgba(255,255,255,0.14)" : "rgba(15,23,42,0.14)" }}>Копировать</button>
+                        <button type="button" onClick={() => persistSuggestions(suggestionsList.map((x) => x.id === s.id ? { ...x, read: !x.read } : x))} className="rounded-lg border px-2 py-1 text-[11px] font-semibold hover:opacity-80" style={{ backgroundColor: THEME.card, borderColor: isDark ? "rgba(255,255,255,0.14)" : "rgba(15,23,42,0.14)" }}>{s.read ? "В новые" : "✓ Прочитано"}</button>
+                        <button type="button" onClick={() => persistSuggestions(suggestionsList.filter((x) => x.id !== s.id))} className="rounded-lg p-1 text-red-500 hover:bg-red-500/10"><Trash2 className="h-3.5 w-3.5" /></button>
+                      </div>
+                    </div>
+                    <p className="whitespace-pre-line leading-relaxed">{s.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
         {showTabsTour && (
           <>
             <div
