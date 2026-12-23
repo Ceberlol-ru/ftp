@@ -878,14 +878,12 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
       const hRow = Array.isArray(headerRowObj.row) ? headerRowObj.row : [];
       const bRow = Array.isArray(bodyRowObj.row) ? bodyRowObj.row : [];
 
-      if (
-        typeof hRow[0] === 'string' &&
-        (hRow[0].startsWith(META_PREFIX) ||
-          hRow[0].startsWith(INFO_PREFIX) ||
-          hRow[0].startsWith(TAG_COLORS_PREFIX) ||
-          hRow[0].startsWith(CANCEL_PREFIX) ||
-          hRow[0].startsWith(NONRES_PREFIX) || hRow[0].startsWith(LITE_PREFIX) || hRow[0].startsWith(STATS_PREFIX) || hRow[0].startsWith(TOUR_RESET_PREFIX))
-      ) {
+      const isSysCell = (v) => typeof v === 'string' && (
+        v.startsWith(META_PREFIX) || v.startsWith(INFO_PREFIX) || v.startsWith(TAG_COLORS_PREFIX) ||
+        v.startsWith(CANCEL_PREFIX) || v.startsWith(NONRES_PREFIX) || v.startsWith(LITE_PREFIX) ||
+        v.startsWith(STATS_PREFIX) || v.startsWith(TOUR_RESET_PREFIX)
+      );
+      if (isSysCell(hRow[0]) || isSysCell(bRow[0])) {
         continue;
       }
 
