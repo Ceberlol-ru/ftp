@@ -890,8 +890,11 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
       const headerCount = countNonEmptyCells(hRow);
       const bodyCount = countNonEmptyCells(bRow);
 
-      // Пропуск строк-подзаголовков разделов (1–2 заполненные ячейки, а в следующей строке больше заголовков)
+      // Пропуск строк-подзаголовков разделов и одиночных технических ссылок
       if (headerCount >= 1 && headerCount <= 2 && bodyCount > headerCount) {
+        continue;
+      }
+      if (headerCount === 1 && typeof hRow[0] === 'string' && /^https?:\/\//i.test(hRow[0].trim())) {
         continue;
       }
 
@@ -1345,7 +1348,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     const newItemId = `${nextHeaderIndex}-0`;
 
     insertItem(sheetRange.index_, undefined, [titleVal]);
-    insertItem(sheetRange.index_, undefined, [bodyVal]);
+    setTimeout(() => { insertItem(sheetRange.index_, undefined, [bodyVal]); }, 250);
 
     const cleanTag = addTag.trim();
     if (cleanTag || addColor || addIsNew) {
