@@ -2128,7 +2128,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                     <span>{tourResetNotice ? "Обучение сброшено!" : "Сброс обучения"}</span>
                   </button>
 
-                {IS_TEST && (<button type="button" data-canvas-id="admin-suggestions-btn" onClick={() => setIsAdminSuggestOpen(true)} className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors hover:opacity-85" style={{ backgroundColor: THEME.card, borderColor: unreadSuggestionsCount > 0 ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)'), color: THEME.fg }}><MessageSquarePlus className="h-3.5 w-3.5" style={{ color: THEME.primary }} /><span>Входящие идеи</span>{unreadSuggestionsCount > 0 && (<span className="rounded-full px-1.5 py-0.5 text-[10px] font-extrabold" style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}>{unreadSuggestionsCount}</span>)}</button>)}
+                {(<button type="button" data-canvas-id="admin-suggestions-btn" onClick={() => setIsAdminSuggestOpen(true)} className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors hover:opacity-85" style={{ backgroundColor: THEME.card, borderColor: unreadSuggestionsCount > 0 ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)'), color: THEME.fg }}><MessageSquarePlus className="h-3.5 w-3.5" style={{ color: THEME.primary }} /><span>Входящие идеи</span>{unreadSuggestionsCount > 0 && (<span className="rounded-full px-1.5 py-0.5 text-[10px] font-extrabold" style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}>{unreadSuggestionsCount}</span>)}</button>)}
                 <button
                   type="button"
                   data-canvas-id="admin-bulk-mode-btn"
@@ -2177,7 +2177,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
               </>
             )}
 
-            {IS_TEST && (<button type="button" data-canvas-id="header-suggest-btn" onClick={() => setIsSuggestOpen(true)} className="inline-flex h-[42px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors hover:opacity-85" style={{ backgroundColor: suggestSentToast ? THEME.primary : THEME.card, borderColor: suggestSentToast ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)'), color: suggestSentToast ? THEME.primaryFg : THEME.fg }}><MessageSquarePlus className="h-4 w-4 shrink-0" style={{ color: suggestSentToast ? THEME.primaryFg : THEME.primary }} /><span>{suggestSentToast ? '✓ Отправлено!' : 'Предложения'}</span></button>)}
+            {(<button type="button" data-canvas-id="header-suggest-btn" onClick={() => setIsSuggestOpen(true)} className="inline-flex h-[42px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors hover:opacity-85" style={{ backgroundColor: suggestSentToast ? THEME.primary : THEME.card, borderColor: suggestSentToast ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)'), color: suggestSentToast ? THEME.primaryFg : THEME.fg }}><MessageSquarePlus className="h-4 w-4 shrink-0" style={{ color: suggestSentToast ? THEME.primaryFg : THEME.primary }} /><span>{suggestSentToast ? '✓ Отправлено!' : 'Предложения'}</span></button>)}
 
             {activeTab !== 'cancellations' && (
             <div
@@ -6707,7 +6707,7 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
           );
         })()}
 
-        {IS_TEST && isSuggestOpen && (
+        {isSuggestOpen && (
           <div onClick={() => setIsSuggestOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
             <form onClick={(e) => e.stopPropagation()} onSubmit={handleSubmitSuggestion} className="w-full max-w-lg rounded-2xl border p-5 shadow-2xl" style={{ backgroundColor: THEME.card, borderColor: THEME.primary, color: THEME.fg }}>
               <div className="mb-4 flex items-center justify-between border-b pb-2.5" style={{ borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)" }}>
@@ -6721,7 +6721,7 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
             </form>
           </div>
         )}
-        {IS_TEST && isAdminSuggestOpen && isAdminUnlocked && (
+        {isAdminSuggestOpen && isAdminUnlocked && (
           <div onClick={() => setIsAdminSuggestOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
             <div onClick={(e) => e.stopPropagation()} className="flex max-h-[86vh] w-full max-w-2xl flex-col rounded-2xl border p-5 shadow-2xl" style={{ backgroundColor: THEME.card, borderColor: THEME.primary, color: THEME.fg }}>
               <div className="mb-3 flex items-center justify-between border-b pb-2.5" style={{ borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)" }}>
