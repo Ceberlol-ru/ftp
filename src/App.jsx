@@ -191,7 +191,7 @@ function AutoFitTitle({ text, query, renderHighlighted, className, style, canvas
     return () => { cancelAnimationFrame(rafId); window.removeEventListener("resize", onResize); };
   }, [text, gridCols]);
   return (
-    <h2 ref={ref} data-canvas-id={canvasId} title={text} className={`${className} whitespace-nowrap overflow-hidden block min-w-0 flex-1 pr-1`} style={style}>
+    <h2 ref={ref} data-canvas-id={canvasId} title={text} className={`${className} whitespace-nowrap overflow-hidden block min-w-0 flex-1`} style={style}>
       {renderHighlighted(text, query)}
     </h2>
   );
@@ -1934,7 +1934,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
             <div data-canvas-id="header-tabs-spotlight" className={showTabsTour ? "relative z-[70] inline-flex flex-wrap items-center gap-2 rounded-2xl p-1.5 -m-1.5 ring-2 shadow-2xl" : "inline-flex flex-wrap items-center gap-2"} style={showTabsTour ? { backgroundColor: THEME.bg, "--tw-ring-color": THEME.primary } : undefined}>
             <div
               data-canvas-id="templates-tab-toggle"
-              className="inline-flex items-stretch rounded-xl border p-1"
+              className="inline-flex h-[46px] items-center gap-1 rounded-xl border p-1"
               style={{
                 backgroundColor: THEME.card,
                 borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)',
@@ -1958,9 +1958,10 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                 data-canvas-id="tab-nonresidents-btn"
                 onClick={() => setActiveTab('nonresidents')}
                 title="Шаблоны для нерезидентов"
-                className="inline-flex h-9 items-center justify-center gap-1 rounded-lg px-2.5 transition-colors"
+                className="relative inline-flex h-9 items-center justify-center gap-1 rounded-lg border px-2.5 transition-colors"
                 style={{
                   backgroundColor: activeTab === 'nonresidents' ? THEME.primary : 'transparent',
+                  borderColor: activeTab === 'nonresidents' ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.1)'),
                 }}
               >
                 {renderFlagSvg('kg')}
@@ -1970,14 +1971,14 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                 {renderFlagSvg('az')}
               </button>
 
-              {BRAND.hasLiteTab && (<button type="button" data-canvas-id="tab-lite-btn" onClick={() => setActiveTab('lite')} className="inline-flex h-9 items-center justify-center rounded-lg px-3 text-sm font-bold transition-colors" style={{ backgroundColor: activeTab === 'lite' ? THEME.primary : 'transparent', color: activeTab === 'lite' ? THEME.primaryFg : THEME.fg }}><span data-canvas-id="tab-lite-text">Ykky-Lite</span></button>)}
+              {BRAND.hasLiteTab && (<button type="button" data-canvas-id="tab-lite-btn" onClick={() => setActiveTab('lite')} className="inline-flex h-9 items-center justify-center rounded-lg border px-3 text-sm font-bold transition-colors" style={{ backgroundColor: activeTab === 'lite' ? THEME.primary : 'transparent', borderColor: activeTab === 'lite' ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.1)'), color: activeTab === 'lite' ? THEME.primaryFg : THEME.fg }}><span data-canvas-id="tab-lite-text">Ykky-Lite</span></button>)}
             </div>
 
             <button
               type="button"
               data-canvas-id="tab-cancellations-btn"
               onClick={() => setActiveTab('cancellations')}
-              className="rounded-xl border px-3.5 py-2 text-sm font-bold transition-colors"
+              className="inline-flex h-[46px] items-center justify-center rounded-xl border px-3.5 text-sm font-bold transition-colors"
               style={{
                 backgroundColor: activeTab === 'cancellations' ? THEME.primary : THEME.card,
                 borderColor: activeTab === 'cancellations' ? THEME.primary : (isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)'),
@@ -2981,7 +2982,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                   <div data-canvas-id={`macro-card-${item.id}-top`}>
                     <div
                       data-canvas-id={`macro-card-${item.id}-header`}
-                      className="mb-1.5 flex min-h-[26px] items-center justify-between gap-1.5 border-b pb-1.5"
+                      className="mb-1.5 flex min-h-[26px] items-center justify-between gap-0.5 border-b pb-1.5"
                       style={{ borderColor: cardInnerBorder }}
                     >
                       <div data-canvas-id={`macro-card-${item.id}-title-wrap`} className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -3013,7 +3014,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                               toggleFavorite(item.id);
                             }}
                             title={favoriteIds.includes(item.id) ? 'Убрать из моих избранных' : 'Добавить в мои избранные'}
-                            className={`rounded-lg p-1.5 transition-opacity hover:bg-black/5 ${
+                            className={`rounded-lg p-1 transition-opacity hover:bg-black/5 ${
                               favoriteIds.includes(item.id)
                                 ? 'opacity-100'
                                 : 'opacity-0 group-hover:opacity-70 hover:!opacity-100 focus:opacity-100'
@@ -3081,15 +3082,6 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                     </div>
 
                     <div data-canvas-id={`macro-card-${item.id}-badge-wrap`} className="flex items-center gap-1">
-                      {frequentTemplateIds.includes(item.id) && (
-                        <span
-                          data-canvas-id={`macro-card-${item.id}-flame-badge`}
-                          title="Ваш частый шаблон"
-                          className="inline-flex items-center"
-                        >
-                          <Flame className="h-3.5 w-3.5 shrink-0" style={{ color: '#F97316' }} />
-                        </span>
-                      )}
                       {isCopied ? (
                         <span
                           data-canvas-id={`macro-card-${item.id}-copied-badge`}
@@ -3107,6 +3099,15 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                           НОВЫЙ ШАБЛОН
                         </span>
                       ) : null}
+                      {frequentTemplateIds.includes(item.id) && (
+                        <span
+                          data-canvas-id={`macro-card-${item.id}-flame-badge`}
+                          title="Ваш частый шаблон"
+                          className="inline-flex items-center"
+                        >
+                          <Flame className="h-3.5 w-3.5 shrink-0" style={{ color: '#F97316' }} />
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -3304,7 +3305,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                       <div data-canvas-id={`nonres-card-${item.id}-top`}>
                         <div
                           data-canvas-id={`nonres-card-${item.id}-header`}
-                          className="mb-1.5 flex min-h-[26px] items-center justify-between gap-1.5 border-b pb-1.5"
+                          className="mb-1.5 flex min-h-[26px] items-center justify-between gap-0.5 border-b pb-1.5"
                           style={{ borderColor: cardInnerBorder }}
                         >
                           <div data-canvas-id={`nonres-card-${item.id}-title-wrap`} className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -3404,16 +3405,7 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
                         </div>
 
                         <div data-canvas-id={`nonres-card-${item.id}-badge-wrap`} className="flex items-center gap-1">
-                          {frequentNonresIds.includes(item.id) && (
-                            <span
-                              data-canvas-id={`nonres-card-${item.id}-flame-badge`}
-                              title="Ваш частый шаблон"
-                              className="inline-flex items-center"
-                            >
-                              <Flame className="h-3.5 w-3.5 shrink-0" style={{ color: '#F97316' }} />
-                            </span>
-                          )}
-                          {isCopied ? (
+                      {isCopied ? (
                             <span
                               data-canvas-id={`nonres-card-${item.id}-copied-badge`}
                               className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide"
@@ -3430,7 +3422,16 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
                               НОВЫЙ ШАБЛОН
                             </span>
                           ) : null}
-                        </div>
+                      {frequentNonresIds.includes(item.id) && (
+                        <span
+                          data-canvas-id={`nonres-card-${item.id}-flame-badge`}
+                          title="Ваш частый шаблон"
+                          className="inline-flex items-center"
+                        >
+                          <Flame className="h-3.5 w-3.5 shrink-0" style={{ color: '#F97316' }} />
+                        </span>
+                      )}
+                    </div>
                       </div>
                     </div>
                   );
@@ -3627,7 +3628,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                       <div data-canvas-id={`lite-card-${item.id}-top`}>
                         <div
                           data-canvas-id={`lite-card-${item.id}-header`}
-                          className="mb-1.5 flex min-h-[26px] items-center justify-between gap-1.5 border-b pb-1.5"
+                          className="mb-1.5 flex min-h-[26px] items-center justify-between gap-0.5 border-b pb-1.5"
                           style={{ borderColor: cardInnerBorder }}
                         >
                           <div data-canvas-id={`lite-card-${item.id}-title-wrap`} className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -3727,16 +3728,7 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
                         </div>
 
                         <div data-canvas-id={`lite-card-${item.id}-badge-wrap`} className="flex items-center gap-1">
-                          {frequentLiteIds.includes(item.id) && (
-                            <span
-                              data-canvas-id={`lite-card-${item.id}-flame-badge`}
-                              title="Ваш частый шаблон"
-                              className="inline-flex items-center"
-                            >
-                              <Flame className="h-3.5 w-3.5 shrink-0" style={{ color: '#F97316' }} />
-                            </span>
-                          )}
-                          {isCopied ? (
+                      {isCopied ? (
                             <span
                               data-canvas-id={`lite-card-${item.id}-copied-badge`}
                               className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide"
@@ -3753,7 +3745,16 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
                               НОВЫЙ ШАБЛОН
                             </span>
                           ) : null}
-                        </div>
+                      {frequentLiteIds.includes(item.id) && (
+                        <span
+                          data-canvas-id={`lite-card-${item.id}-flame-badge`}
+                          title="Ваш частый шаблон"
+                          className="inline-flex items-center"
+                        >
+                          <Flame className="h-3.5 w-3.5 shrink-0" style={{ color: '#F97316' }} />
+                        </span>
+                      )}
+                    </div>
                       </div>
                     </div>
                   );
@@ -6709,13 +6710,13 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
         {showOnboarding && (
           <div onClick={dismissOnboarding}
             className={"fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-500 " + (onboardingFading ? "opacity-0" : "opacity-100")}
-            style={{ backgroundColor: "rgba(0,0,0,0.25)" }}>
+            style={{ backgroundColor: "rgba(0,0,0,0.48)" }}>
             <div onClick={(e) => e.stopPropagation()}
               onMouseEnter={() => { setOnboardingPaused(true); setOnboardingFading(false); }}
               onMouseLeave={() => setOnboardingPaused(false)}
               className={"relative flex max-h-[88vh] w-full max-w-xl flex-col rounded-2xl border p-5 shadow-2xl  transition-all duration-500 " + (onboardingFading ? "scale-95 opacity-0" : "scale-100 opacity-100")}
               style={{
-                backgroundColor: isDark ? "rgba(30,29,40,0.82)" : "rgba(255,255,255,0.85)",
+                backgroundColor: isDark ? "rgba(30,29,40,0.96)" : "rgba(255,255,255,0.97)",
                 borderColor: THEME.primary,
                 color: THEME.fg
               }}>
