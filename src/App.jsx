@@ -102,6 +102,7 @@ function detectBrand() {
       };
 }
 
+const IS_TEST = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('test') === '1';
 const BRAND = detectBrand();
 const LIGHT_THEME = BRAND.light;
 const DARK_THEME = BRAND.dark;
@@ -146,6 +147,7 @@ const CANCEL_PREFIX = '__CANCEL_REASONS__:';
 const NONRES_PREFIX = '__NONRESIDENT_TEMPLATES__:';
 const LITE_PREFIX = '__YKKY_LITE_TEMPLATES__:';
 const STATS_PREFIX = '__USAGE_STATS__:';
+const TOUR_RESET_PREFIX = '__TABS_TOUR_RESET__:';
 const DEFAULT_HEADER_INFO = 'Здесь вы можете разместить важную памятку или регламент работы с шаблонами для сотрудников.';
 const NEW_BADGE_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -444,7 +446,7 @@ const DEFAULT_CANCEL_REASONS = [
 ];
 
 function App({ data, updateItem, deleteItem, insertItem, followLink }) {
-  const P = BRAND.storagePrefix;
+  const P = BRAND.storagePrefix + (IS_TEST ? 'test_' : '');
   const [isDark, setIsDark] = useState(() => {
     try {
       const saved = localStorage.getItem(P + 'theme');
@@ -502,6 +504,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     { id: 'settings', icon: 'settings', title: 'Индивидуальные настройки', text: 'выбранная тема, сетка, компактный вид, избранное и частые шаблоны сохраняются лично в вашем браузере.' },
   ];
 
+  const [showTabsTour, setShowTabsTour] = useState(false);
+  const [tourResetNotice, setTourResetNotice] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [onboardingFading, setOnboardingFading] = useState(true);
   const [onboardingPaused, setOnboardingPaused] = useState(false);
@@ -760,6 +764,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     liteRowIndex,
     statsData,
     statsRowIndex,
+    tourResetAt,
+    tourResetRowIndex,
   } = useMemo(() => {
     const parsed = [];
     const blockList = [];
@@ -783,6 +789,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     let foundLiteRowIndex = null;
     let foundStatsData = { copies: {}, dailyVisitors: {} };
     let foundStatsRowIndex = null;
+    let foundTourResetAt = 0;
+    let foundTourResetRowIndex = null;
 
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
@@ -816,6 +824,9 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
         } catch {
           foundCancelReasons = DEFAULT_CANCEL_REASONS;
         }
+      } else if (cell.startsWith(TOUR_RESET_PREFIX)) {
+        foundTourResetRowIndex = r.index_;
+        foundTourResetAt = Number(cell.slice(TOUR_RESET_PREFIX.length)) || 0;
       } else if (cell.startsWith(STATS_PREFIX)) {
         foundStatsRowIndex = r.index_;
         try { const p = JSON.parse(cell.slice(STATS_PREFIX.length)); foundStatsData = { copies: p.copies || {}, dailyVisitors: p.dailyVisitors || {} }; } catch {}
@@ -873,7 +884,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
           hRow[0].startsWith(INFO_PREFIX) ||
           hRow[0].startsWith(TAG_COLORS_PREFIX) ||
           hRow[0].startsWith(CANCEL_PREFIX) ||
-          hRow[0].startsWith(NONRES_PREFIX) || hRow[0].startsWith(LITE_PREFIX) || hRow[0].startsWith(STATS_PREFIX))
+          hRow[0].startsWith(NONRES_PREFIX) || hRow[0].startsWith(LITE_PREFIX) || hRow[0].startsWith(STATS_PREFIX) || hRow[0].startsWith(TOUR_RESET_PREFIX))
       ) {
         continue;
       }
@@ -945,6 +956,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
       liteRowIndex: foundLiteRowIndex,
       statsData: foundStatsData,
       statsRowIndex: foundStatsRowIndex,
+      tourResetAt: foundTourResetAt,
+      tourResetRowIndex: foundTourResetRowIndex,
     };
   }, [rows]);
 
@@ -965,12 +978,50 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     return { onboardingItems: DEFAULT_ONBOARDING_ITEMS, onboardingResetAt: 0 };
   }, [headerInfoText]);
 
+  const finishTabsTour = () => {
+    setShowTabsTour(false);
+    try { localStorage.setItem(P + "tabs_tour_seen_v1", String(Date.now())); } catch {}
+  };
+
+  useEffect(() => {
+    if (showTabsTour && activeTab !== "templates") {
+      finishTabsTour();
+    }
+  }, [activeTab, showTabsTour]);
+
+  const handleResetTabsTourAll = () => {
+    try { localStorage.removeItem(P + "tabs_tour_seen_v1"); } catch {}
+    if (!IS_TEST && sheetRange) {
+      const now = Date.now();
+      const payload = TOUR_RESET_PREFIX + String(now);
+      if (tourResetRowIndex !== null && updateItem) updateItem(sheetRange.index_, tourResetRowIndex, [payload]);
+      else if (insertItem) insertItem(sheetRange.index_, undefined, [payload]);
+    }
+    setTourResetNotice(true);
+    setTimeout(() => setTourResetNotice(false), 3000);
+  };
+
   useEffect(() => {
     if (!rows || rows.length === 0) {
-      try { if (!localStorage.getItem(P + "onboarding_seen_v1")) { setOnboardingSecondsLeft(15); setShowOnboarding(true); } } catch {}
+      try {
+        if (IS_TEST && !localStorage.getItem(P + "tabs_tour_seen_v1")) {
+          setShowTabsTour(true);
+          return;
+        }
+        if (!localStorage.getItem(P + "onboarding_seen_v1")) {
+          setOnboardingSecondsLeft(15);
+          setShowOnboarding(true);
+        }
+      } catch {}
       return;
     }
     try {
+      const tourSeenAt = Number(localStorage.getItem(P + "tabs_tour_seen_v1")) || 0;
+      if (IS_TEST && (!tourSeenAt || tourResetAt > tourSeenAt)) {
+        setShowTabsTour(true);
+        return;
+      }
+      if (showTabsTour) return;
       const seenAt = Number(localStorage.getItem(P + "onboarding_seen_v1")) || 0;
       const isExpired = !seenAt || (Date.now() - seenAt >= 604800000);
       const isResetByAdmin = onboardingResetAt > seenAt;
@@ -979,10 +1030,10 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
         setShowOnboarding(true);
       }
     } catch {}
-  }, [rows, onboardingResetAt]);
+  }, [rows, tourResetAt, onboardingResetAt, showTabsTour]);
 
   const flushStatsToSheet = () => {
-    if (!sheetRange) return;
+    if (!sheetRange || IS_TEST) return;
     const pending = pendingStatsRef.current;
     const hasCopies = Object.keys(pending.copies).length > 0;
     if (!hasCopies && pending.visitLogged) return;
@@ -1866,7 +1917,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
           data-canvas-id="header-bar"
           className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
         >
-          <div data-canvas-id="header-title-group" className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div data-canvas-id="header-title-group" className={"flex flex-wrap items-center gap-2 sm:gap-3 " + (showTabsTour ? "relative z-[70] rounded-2xl p-1.5 -m-1.5 ring-2 shadow-2xl" : "")} style={showTabsTour ? { backgroundColor: THEME.bg, "--tw-ring-color": THEME.primary } : undefined}>
             <div
               data-canvas-id="templates-tab-toggle"
               className="inline-flex items-stretch rounded-xl border p-1"
@@ -1922,6 +1973,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
               <span data-canvas-id="tab-cancellations-text">Расшифровка отмен</span>
             </button>
 
+            {IS_TEST && (<span className="rounded-md px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider" style={{ backgroundColor: "#F59E0B", color: "#FFFFFF" }}>TEST</span>)}
             <span
               data-canvas-id="header-title-brand"
               className="text-xl font-bold tracking-[-0.02em] sm:text-2xl"
@@ -2007,6 +2059,24 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
                   <BarChart3 className="h-3.5 w-3.5" style={{ color: THEME.primary }} />
                   <span>Статистика</span>
                 </button>
+
+                {IS_TEST && (
+                  <button
+                    type="button"
+                    data-canvas-id="admin-reset-tour-btn"
+                    onClick={handleResetTabsTourAll}
+                    title="Запустить интерактивное обучение по вкладкам заново"
+                    className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors hover:opacity-85"
+                    style={{
+                      backgroundColor: tourResetNotice ? THEME.primary : THEME.card,
+                      borderColor: tourResetNotice ? THEME.primary : (isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 23, 42, 0.12)"),
+                      color: tourResetNotice ? THEME.primaryFg : THEME.fg,
+                    }}
+                  >
+                    <Sparkles className="h-3.5 w-3.5" style={{ color: tourResetNotice ? THEME.primaryFg : THEME.primary }} />
+                    <span>{tourResetNotice ? "Обучение сброшено!" : "Сброс обучения"}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   data-canvas-id="admin-bulk-mode-btn"
@@ -6561,6 +6631,45 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
             </div>
           );
         })()}
+
+        {showTabsTour && (
+          <>
+            <div
+              data-canvas-id="tabs-tour-blocker"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+              className="fixed inset-0 z-[60]"
+              style={{ backgroundColor: "rgba(0, 0, 0, 0.68)" }}
+            />
+            <div
+              data-canvas-id="tabs-tour-popover"
+              className="fixed left-3 right-3 top-[72px] z-[70] max-w-md rounded-2xl border p-4 shadow-2xl sm:left-6 sm:right-auto"
+              style={{
+                backgroundColor: isDark ? "#1E293B" : "#FFFFFF",
+                borderColor: THEME.primary,
+                color: THEME.fg,
+              }}
+            >
+              <div
+                className="mb-1.5 flex items-center justify-between gap-2 text-xs font-extrabold uppercase tracking-wide"
+                style={{ color: THEME.primary }}
+              >
+                <span>Навигация по разделам</span>
+                <button
+                  type="button"
+                  onClick={finishTabsTour}
+                  className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold opacity-70 hover:opacity-100"
+                  style={{ color: THEME.mutedText }}
+                >
+                  Пропустить ×
+                </button>
+              </div>
+              <p className="text-xs leading-relaxed sm:text-[13px]">
+                Вы можете переключаться по вкладкам в зависимости от того, какой шаблон вам нужен.{" "}
+                <strong>Нажмите на любую другую вкладку сверху</strong>, чтобы продолжить работу.
+              </p>
+            </div>
+          </>
+        )}
 
         {showOnboarding && (
           <div onClick={dismissOnboarding}
