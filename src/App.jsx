@@ -181,18 +181,20 @@ function AutoFitTitle({ text, query, renderHighlighted, className, style, canvas
       if (el.scrollWidth <= el.clientWidth) return;
       const computed = parseFloat(window.getComputedStyle(el).fontSize) || 13.5;
       let size = computed;
-      while (el.scrollWidth > el.clientWidth && size > 8.5) {
+      while (el.scrollWidth > el.clientWidth && size > 9) {
         size -= 0.5;
         el.style.fontSize = size + "px";
       }
     };
     rafId = requestAnimationFrame(fit);
+    const t = setTimeout(() => { cancelAnimationFrame(rafId); rafId = requestAnimationFrame(fit); }, 150);
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(() => { cancelAnimationFrame(rafId); rafId = requestAnimationFrame(fit); }).catch(() => {}); }
     const onResize = () => { cancelAnimationFrame(rafId); rafId = requestAnimationFrame(fit); };
     window.addEventListener("resize", onResize);
-    return () => { cancelAnimationFrame(rafId); window.removeEventListener("resize", onResize); };
+    return () => { clearTimeout(t); cancelAnimationFrame(rafId); window.removeEventListener("resize", onResize); };
   }, [text, gridCols]);
   return (
-    <h2 ref={ref} data-canvas-id={canvasId} title={text} className={`${className} whitespace-nowrap overflow-hidden block min-w-0 flex-1`} style={style}>
+    <h2 ref={ref} data-canvas-id={canvasId} title={text} className={className + " whitespace-nowrap overflow-hidden block min-w-0 flex-1"} style={style}>
       {renderHighlighted(text, query)}
     </h2>
   );
@@ -2937,7 +2939,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                   <div data-canvas-id={`macro-card-${item.id}-top`}>
                     <div
                       data-canvas-id={`macro-card-${item.id}-header`}
-                      className="mb-1.5 flex min-h-[26px] items-center justify-between gap-0.5 border-b pb-1.5"
+                      className="relative mb-1.5 flex min-h-[26px] items-center justify-between gap-0.5 border-b pb-1.5"
                       style={{ borderColor: cardInnerBorder }}
                     >
                       <div data-canvas-id={`macro-card-${item.id}-title-wrap`} className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -2960,7 +2962,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                           {isBulkSelected && <Check className="h-3.5 w-3.5" />}
                         </div>
                       ) : (
-                        <div data-canvas-id={`macro-card-${item.id}-actions`} className="flex shrink-0 items-center gap-0.5">
+                        <div data-canvas-id={`macro-card-${item.id}-actions`} className={isAdminUnlocked ? "flex shrink-0 items-center gap-0.5" : "hidden group-hover:flex group-hover:absolute group-hover:right-0 group-hover:top-0 items-center gap-0.5"}>
                           <button
                             type="button"
                             data-canvas-id={`macro-card-${item.id}-fav-btn`}
@@ -3258,7 +3260,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                       <div data-canvas-id={`nonres-card-${item.id}-top`}>
                         <div
                           data-canvas-id={`nonres-card-${item.id}-header`}
-                          className="mb-1.5 flex min-h-[26px] items-center justify-between gap-0.5 border-b pb-1.5"
+                          className="relative mb-1.5 flex min-h-[26px] items-center justify-between gap-0.5 border-b pb-1.5"
                           style={{ borderColor: cardInnerBorder }}
                         >
                           <div data-canvas-id={`nonres-card-${item.id}-title-wrap`} className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -3281,7 +3283,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                               {isBulkSelected && <Check className="h-3.5 w-3.5" />}
                             </div>
                           ) : (
-                            <div data-canvas-id={`nonres-card-${item.id}-actions`} className="flex shrink-0 items-center gap-0.5">
+                            <div data-canvas-id={`nonres-card-${item.id}-actions`} className={isAdminUnlocked ? "flex shrink-0 items-center gap-0.5" : "hidden group-hover:flex group-hover:absolute group-hover:right-0 group-hover:top-0 items-center gap-0.5"}>
                               <button
                                 type="button"
                                 data-canvas-id={`nonres-card-${item.id}-fav-btn`}
@@ -3579,7 +3581,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                       <div data-canvas-id={`lite-card-${item.id}-top`}>
                         <div
                           data-canvas-id={`lite-card-${item.id}-header`}
-                          className="mb-1.5 flex min-h-[26px] items-center justify-between gap-0.5 border-b pb-1.5"
+                          className="relative mb-1.5 flex min-h-[26px] items-center justify-between gap-0.5 border-b pb-1.5"
                           style={{ borderColor: cardInnerBorder }}
                         >
                           <div data-canvas-id={`lite-card-${item.id}-title-wrap`} className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -3602,7 +3604,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                               {isBulkSelected && <Check className="h-3.5 w-3.5" />}
                             </div>
                           ) : (
-                            <div data-canvas-id={`lite-card-${item.id}-actions`} className="flex shrink-0 items-center gap-0.5">
+                            <div data-canvas-id={`lite-card-${item.id}-actions`} className={isAdminUnlocked ? "flex shrink-0 items-center gap-0.5" : "hidden group-hover:flex group-hover:absolute group-hover:right-0 group-hover:top-0 items-center gap-0.5"}>
                               <button
                                 type="button"
                                 data-canvas-id={`lite-card-${item.id}-fav-btn`}
