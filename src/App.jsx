@@ -170,7 +170,7 @@ function getSavedTheme() {
   return false;
 }
 
-function AutoFitTitle({ text, query, renderHighlighted, className, style, canvasId, gridCols }) {
+function AutoFitTitle({ text, query, renderHighlighted, className, style, canvasId, gridCols, extraDep }) {
   const ref = useRef(null);
   useEffect(() => {
     let rafId = 0;
@@ -192,7 +192,7 @@ function AutoFitTitle({ text, query, renderHighlighted, className, style, canvas
     const onResize = () => { cancelAnimationFrame(rafId); rafId = requestAnimationFrame(fit); };
     window.addEventListener("resize", onResize);
     return () => { clearTimeout(t); cancelAnimationFrame(rafId); window.removeEventListener("resize", onResize); };
-  }, [text, gridCols]);
+  }, [text, gridCols, extraDep]);
   return (
     <h2 ref={ref} data-canvas-id={canvasId} title={text} className={className + " whitespace-nowrap overflow-hidden block min-w-0 flex-1"} style={style}>
       {renderHighlighted(text, query)}
@@ -2946,7 +2946,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                         {isSortMode && (
                           <GripVertical className="h-4 w-4 shrink-0 opacity-60" style={{ color: cardBodyColor }} />
                         )}
-                        <AutoFitTitle canvasId={"macro-card-"+item.id+"-title"} text={item.title} query={searchQuery} renderHighlighted={renderHighlighted} gridCols={gridCols} className={(gridCols >= 9 ? "text-[13px] min-[2000px]:text-[15px]" : "text-[13.5px] min-[2000px]:text-[15.5px]") + " font-bold leading-snug"} style={{ color: cardTitleColor }} />
+                        <AutoFitTitle canvasId={"macro-card-"+item.id+"-title"} text={item.title} query={searchQuery} renderHighlighted={renderHighlighted} gridCols={gridCols} extraDep={isAdminUnlocked+"-"+favoriteIds.includes(item.id)} className={(gridCols >= 9 ? "text-[13px] min-[2000px]:text-[15px]" : "text-[13.5px] min-[2000px]:text-[15.5px]") + " font-bold leading-snug"} style={{ color: cardTitleColor }} />
                       </div>
 
                       {isBulkMode ? (
@@ -2962,7 +2962,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                           {isBulkSelected && <Check className="h-3.5 w-3.5" />}
                         </div>
                       ) : (
-                        <div data-canvas-id={`macro-card-${item.id}-actions`} className={isAdminUnlocked ? "flex shrink-0 items-center gap-0.5" : "hidden group-hover:flex group-hover:absolute group-hover:right-0 group-hover:top-0 items-center gap-0.5"}>
+                        <div data-canvas-id={`macro-card-${item.id}-actions`} className={isAdminUnlocked || favoriteIds.includes(item.id) ? "flex shrink-0 items-center gap-0.5" : "hidden group-hover:flex group-hover:absolute group-hover:right-0 group-hover:top-0 items-center gap-0.5 rounded-md pl-1"} style={!isAdminUnlocked && !favoriteIds.includes(item.id) ? { background: colorObj ? (isDark ? colorObj.darkBg : colorObj.bg) : THEME.card } : undefined}>
                           <button
                             type="button"
                             data-canvas-id={`macro-card-${item.id}-fav-btn`}
@@ -3267,7 +3267,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                             {isSortMode && (
                               <GripVertical className="h-4 w-4 shrink-0 opacity-60" style={{ color: cardBodyColor }} />
                             )}
-                            <AutoFitTitle canvasId={"nonres-card-"+item.id+"-title"} text={item.title} query={nonresSearchQuery} renderHighlighted={renderHighlighted} gridCols={gridCols} className={(gridCols >= 9 ? "text-[13px] min-[2000px]:text-[15px]" : "text-[13.5px] min-[2000px]:text-[15.5px]") + " font-bold leading-snug"} style={{ color: cardTitleColor }} />
+                            <AutoFitTitle canvasId={"nonres-card-"+item.id+"-title"} text={item.title} query={nonresSearchQuery} renderHighlighted={renderHighlighted} gridCols={gridCols} extraDep={isAdminUnlocked+"-"+favoriteIds.includes(item.id)} className={(gridCols >= 9 ? "text-[13px] min-[2000px]:text-[15px]" : "text-[13.5px] min-[2000px]:text-[15.5px]") + " font-bold leading-snug"} style={{ color: cardTitleColor }} />
                           </div>
 
                           {isBulkMode ? (
@@ -3283,7 +3283,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                               {isBulkSelected && <Check className="h-3.5 w-3.5" />}
                             </div>
                           ) : (
-                            <div data-canvas-id={`nonres-card-${item.id}-actions`} className={isAdminUnlocked ? "flex shrink-0 items-center gap-0.5" : "hidden group-hover:flex group-hover:absolute group-hover:right-0 group-hover:top-0 items-center gap-0.5"}>
+                            <div data-canvas-id={`nonres-card-${item.id}-actions`} className={isAdminUnlocked || favoriteIds.includes(item.id) ? "flex shrink-0 items-center gap-0.5" : "hidden group-hover:flex group-hover:absolute group-hover:right-0 group-hover:top-0 items-center gap-0.5 rounded-md pl-1"} style={!isAdminUnlocked && !favoriteIds.includes(item.id) ? { background: colorObj ? (isDark ? colorObj.darkBg : colorObj.bg) : THEME.card } : undefined}>
                               <button
                                 type="button"
                                 data-canvas-id={`nonres-card-${item.id}-fav-btn`}
@@ -3588,7 +3588,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                             {isSortMode && (
                               <GripVertical className="h-4 w-4 shrink-0 opacity-60" style={{ color: cardBodyColor }} />
                             )}
-                            <AutoFitTitle canvasId={"lite-card-"+item.id+"-title"} text={item.title} query={liteSearchQuery} renderHighlighted={renderHighlighted} gridCols={gridCols} className={(gridCols >= 9 ? "text-[13px] min-[2000px]:text-[15px]" : "text-[13.5px] min-[2000px]:text-[15.5px]") + " font-bold leading-snug"} style={{ color: cardTitleColor }} />
+                            <AutoFitTitle canvasId={"lite-card-"+item.id+"-title"} text={item.title} query={liteSearchQuery} renderHighlighted={renderHighlighted} gridCols={gridCols} extraDep={isAdminUnlocked+"-"+favoriteIds.includes(item.id)} className={(gridCols >= 9 ? "text-[13px] min-[2000px]:text-[15px]" : "text-[13.5px] min-[2000px]:text-[15.5px]") + " font-bold leading-snug"} style={{ color: cardTitleColor }} />
                           </div>
 
                           {isBulkMode ? (
@@ -3604,7 +3604,7 @@ const needsCollapse = displayBody.length > maxChars || displayBody.split('\n').l
                               {isBulkSelected && <Check className="h-3.5 w-3.5" />}
                             </div>
                           ) : (
-                            <div data-canvas-id={`lite-card-${item.id}-actions`} className={isAdminUnlocked ? "flex shrink-0 items-center gap-0.5" : "hidden group-hover:flex group-hover:absolute group-hover:right-0 group-hover:top-0 items-center gap-0.5"}>
+                            <div data-canvas-id={`lite-card-${item.id}-actions`} className={isAdminUnlocked || favoriteIds.includes(item.id) ? "flex shrink-0 items-center gap-0.5" : "hidden group-hover:flex group-hover:absolute group-hover:right-0 group-hover:top-0 items-center gap-0.5 rounded-md pl-1"} style={!isAdminUnlocked && !favoriteIds.includes(item.id) ? { background: colorObj ? (isDark ? colorObj.darkBg : colorObj.bg) : THEME.card } : undefined}>
                               <button
                                 type="button"
                                 data-canvas-id={`lite-card-${item.id}-fav-btn`}
