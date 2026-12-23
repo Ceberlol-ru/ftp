@@ -1348,13 +1348,15 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     e.preventDefault();
     if (!editingItem || !updateItem || !sheetRange) return;
 
-    const headerUpdate = [];
+    const origH = rows.find((r) => r && r.index_ === editingItem.headerRowIndex);
+    const headerUpdate = origH && Array.isArray(origH.row) ? [...origH.row] : [];
     headerUpdate[editingItem.colIndex] = editTitle.trim();
     updateItem(sheetRange.index_, editingItem.headerRowIndex, headerUpdate);
 
-    const bodyUpdate = [];
+    const origB = rows.find((r) => r && r.index_ === editingItem.bodyRowIndex);
+    const bodyUpdate = origB && Array.isArray(origB.row) ? [...origB.row] : [];
     bodyUpdate[editingItem.colIndex] = editBody.trim();
-    updateItem(sheetRange.index_, editingItem.bodyRowIndex, bodyUpdate);
+    setTimeout(() => updateItem(sheetRange.index_, editingItem.bodyRowIndex, bodyUpdate), 1100);
 
     const nextMetaMap = { ...metaMap };
     const cleanTag = editTag.trim();
@@ -1371,11 +1373,13 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     }
 
     const serializedMeta = META_PREFIX + JSON.stringify(nextMetaMap);
-    if (metaRowIndex !== null) {
-      updateItem(sheetRange.index_, metaRowIndex, [serializedMeta]);
-    } else if (insertItem) {
-      insertItem(sheetRange.index_, undefined, [serializedMeta]);
-    }
+    setTimeout(() => {
+      if (metaRowIndex !== null) {
+        updateItem(sheetRange.index_, metaRowIndex, [serializedMeta]);
+      } else if (insertItem) {
+        insertItem(sheetRange.index_, undefined, [serializedMeta]);
+      }
+    }, 2200);
 
     setEditingItem(null);
   };
@@ -1434,13 +1438,15 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
       deleteItem(sheetRange.index_, deletingItem.bodyRowIndex);
       deleteItem(sheetRange.index_, deletingItem.headerRowIndex);
     } else if (updateItem) {
-      const headerClear = [];
+      const origH = rows.find((r) => r && r.index_ === deletingItem.headerRowIndex);
+      const headerClear = origH && Array.isArray(origH.row) ? [...origH.row] : [];
       headerClear[deletingItem.colIndex] = '';
       updateItem(sheetRange.index_, deletingItem.headerRowIndex, headerClear);
 
-      const bodyClear = [];
+      const origB = rows.find((r) => r && r.index_ === deletingItem.bodyRowIndex);
+      const bodyClear = origB && Array.isArray(origB.row) ? [...origB.row] : [];
       bodyClear[deletingItem.colIndex] = '';
-      updateItem(sheetRange.index_, deletingItem.bodyRowIndex, bodyClear);
+      setTimeout(() => updateItem(sheetRange.index_, deletingItem.bodyRowIndex, bodyClear), 1100);
     }
 
     if (editingItem && editingItem.id === deletingItem.id) {
