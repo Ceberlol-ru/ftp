@@ -1910,7 +1910,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
 <div data-canvas-id="main-container" className="mx-auto w-full max-w-[2480px]">
         <div
           data-canvas-id="sticky-top-wrapper"
-          className="sticky top-0 z-30 pt-3 pb-1"
+          className={showTabsTour?'sticky top-0 z-[65] pt-3 pb-1':'sticky top-0 z-30 pt-3 pb-1'}
           style={{ backgroundColor: THEME.bg }}
         >
         <header
@@ -2029,7 +2029,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
 
           <div
             data-canvas-id="header-controls"
-            className="flex flex-wrap items-center gap-2"
+            className={showTabsTour?'flex flex-wrap items-center gap-2 pointer-events-none opacity-25':'flex flex-wrap items-center gap-2'}
           >
             {canEdit && isAdminUnlocked && (
               <>
@@ -2221,7 +2221,8 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
         {activeTab === 'templates' && (
         <div
           data-canvas-id="filter-toolbar"
-          className="mb-3 flex w-full flex-col gap-3 rounded-xl border px-3.5 py-2.5 sm:min-h-[64px] sm:flex-row sm:items-center sm:justify-between"
+          className={showTabsTour?'pointer-events-none opacity-25 mb-3 flex w-full flex-col gap-3':'mb-3 flex w-full flex-col gap-3'} // rounded-xl border px-3.5 py-2.5 sm:min-h-[64px] sm:flex-row sm:items-center sm:justify-between'}
+          //
           style={{
             backgroundColor: THEME.lane,
             borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.1)',
