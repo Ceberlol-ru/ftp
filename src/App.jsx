@@ -633,12 +633,14 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
   const [editBody, setEditBody] = useState('');
   const [editTag, setEditTag] = useState('');
   const [editColor, setEditColor] = useState('');
+  const [editIsNew, setEditIsNew] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [addTitle, setAddTitle] = useState('');
   const [addBody, setAddBody] = useState('');
   const [addTag, setAddTag] = useState('');
   const [addColor, setAddColor] = useState('');
   const [addIsNew, setAddIsNew] = useState(true);
+  const [isCreatingTemplate, setIsCreatingTemplate] = useState(false);
   const [deletingItem, setDeletingItem] = useState(null);
   const fallbackRef = useRef(null);
 
@@ -1299,6 +1301,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
     setEditBody(item.body);
     setEditTag(item.tag || '');
     setEditColor(item.color || '');
+    setEditIsNew(Boolean(item.isNew));
   };
 
   const handleSaveEdit = (e) => {
@@ -1315,7 +1318,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
 
     const nextMetaMap = { ...metaMap };
     const cleanTag = editTag.trim();
-    const existingNewCreatedAt = editingItem.isNew ? editingItem.newCreatedAt : null;
+    const existingNewCreatedAt = editIsNew ? (editingItem.isNew && editingItem.newCreatedAt ? editingItem.newCreatedAt : Date.now()) : null;
 
     if (cleanTag || editColor || existingNewCreatedAt) {
       const updatedMeta = { tag: cleanTag, color: editColor };
@@ -1339,38 +1342,47 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
 
   const handleCreateTemplate = (e) => {
     e.preventDefault();
-    if (!insertItem || !sheetRange) return;
+    if (!insertItem || !sheetRange || isCreatingTemplate) return;
     const titleVal = addTitle.trim();
     const bodyVal = addBody.trim();
     if (!titleVal || !bodyVal) return;
 
+    setIsCreatingTemplate(true);
     const nextHeaderIndex = rows.length > 0 ? rows[rows.length - 1].index_ + 1 : 0;
-    const newItemId = `${nextHeaderIndex}-0`;
+    const newItemId = nextHeaderIndex + "-0";
+    const cleanTag = addTag.trim();
+    const savedColor = addColor;
+    const savedIsNew = addIsNew;
 
     insertItem(sheetRange.index_, undefined, [titleVal]);
-    setTimeout(() => { insertItem(sheetRange.index_, undefined, [bodyVal]); }, 250);
 
-    const cleanTag = addTag.trim();
-    if (cleanTag || addColor || addIsNew) {
-      const newMeta = { tag: cleanTag, color: addColor };
-      if (addIsNew) {
-        newMeta.newCreatedAt = Date.now();
+    setTimeout(() => {
+      insertItem(sheetRange.index_, undefined, [bodyVal]);
+    }, 1200);
+
+    setTimeout(() => {
+      const nextMetaMap = { ...metaMap };
+      if (cleanTag || savedColor || savedIsNew) {
+        const newMeta = { tag: cleanTag, color: savedColor };
+        if (savedIsNew) newMeta.newCreatedAt = Date.now();
+        nextMetaMap[newItemId] = newMeta;
+      } else {
+        delete nextMetaMap[newItemId];
       }
-      const nextMetaMap = { ...metaMap, [newItemId]: newMeta };
       const serializedMeta = META_PREFIX + JSON.stringify(nextMetaMap);
       if (metaRowIndex !== null && updateItem) {
         updateItem(sheetRange.index_, metaRowIndex, [serializedMeta]);
       } else {
         insertItem(sheetRange.index_, undefined, [serializedMeta]);
       }
-    }
-
-    setAddTitle('');
-    setAddBody('');
-    setAddTag('');
-    setAddColor('');
-    setAddIsNew(true);
-    setIsAddOpen(false);
+      setAddTitle('');
+      setAddBody('');
+      setAddTag('');
+      setAddColor('');
+      setAddIsNew(true);
+      setIsCreatingTemplate(false);
+      setIsAddOpen(false);
+    }, 2400);
   };
 
   const handleConfirmDelete = () => {
@@ -4665,7 +4677,7 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
                   className="rounded-xl px-4 py-2 text-xs font-semibold"
                   style={{ backgroundColor: THEME.primary, color: THEME.primaryFg }}
                 >
-                  <span data-canvas-id="add-modal-save-text">Создать</span>
+                  <span data-canvas-id="add-modal-save-text">{isCreatingTemplate ? 'Сохранение…' : 'Создать'}</span>
                 </button>
               </div>
             </form>
@@ -4940,6 +4952,27 @@ className={`whitespace-pre-line text-xs min-[2000px]:text-[13.5px] leading-snug 
                     );
                   })}
                 </div>
+              </div>
+
+              <div data-canvas-id="edit-modal-field-new" className="mb-5">
+                <label
+                  data-canvas-id="edit-modal-new-label"
+                  className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors"
+                  style={{
+                    backgroundColor: editIsNew ? 'rgba(34, 197, 94, 0.12)' : (isDark ? '#0F172A' : '#FFFFFF'),
+                    borderColor: editIsNew ? '#22C55E' : (isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(15, 23, 42, 0.15)'),
+                    color: THEME.fg,
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    data-canvas-id="edit-modal-new-checkbox"
+                    checked={editIsNew}
+                    onChange={(e) => setEditIsNew(e.target.checked)}
+                    className="h-4 w-4 accent-green-500"
+                  />
+                  <span data-canvas-id="edit-modal-new-text">Новый шаблон</span>
+                </label>
               </div>
 
               <div data-canvas-id="edit-modal-footer" className="flex items-center justify-between gap-2">
