@@ -2225,8 +2225,7 @@ function App({ data, updateItem, deleteItem, insertItem, followLink }) {
         {activeTab === 'templates' && (
         <div
           data-canvas-id="filter-toolbar"
-          className={showTabsTour?'pointer-events-none opacity-25 mb-3 flex w-full flex-col gap-3':'mb-3 flex w-full flex-col gap-3'} // rounded-xl border px-3.5 py-2.5 sm:min-h-[64px] sm:flex-row sm:items-center sm:justify-between'}
-          //
+          className={showTabsTour ? 'pointer-events-none opacity-25 mb-3 flex w-full flex-col gap-3 rounded-xl border px-3.5 py-2.5 sm:min-h-[64px] sm:flex-row sm:items-center sm:justify-between' : 'mb-3 flex w-full flex-col gap-3 rounded-xl border px-3.5 py-2.5 sm:min-h-[64px] sm:flex-row sm:items-center sm:justify-between'}
           style={{
             backgroundColor: THEME.lane,
             borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.1)',
